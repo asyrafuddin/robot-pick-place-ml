@@ -53,6 +53,7 @@ def main():
     print(means.head(10).round(3).to_string())
     order_check(table)        # Stage 4
     unlabelled_check(table)   # Stage 5
+    correlation_check(table)  # Stage 6
 
 def order_check(table: pd.DataFrame) -> None:
     """Stage 4: does a feature just follow recording order (episode 1, 2, 3, ...)?"""
@@ -78,6 +79,26 @@ def unlabelled_check(table: pd.DataFrame, n: int = 3) -> None:
     same = np.allclose(demo.set_index("episode").drop(columns="label").to_numpy(), ref.to_numpy())
     print(f"\nUnlabelled check on {list(demo['episode'])}: labels = {list(demo['label'])}, "
           f"features identical = {same}")
+    
+def correlation_check(table: pd.DataFrame, limit: float = 0.95) -> None:
+    """Stage 6: heatmap of feature-feature correlation; list near-duplicate pairs."""
+    corr = table.drop(columns=["episode", "label"]).corr()
+    FIGURE_DIR.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(13, 11))
+    im = ax.imshow(corr, cmap="coolwarm", vmin=-1, vmax=1)        # red = +1, blue = -1
+    ax.set_xticks(range(len(corr)), corr.columns, rotation=90, fontsize=7)
+    ax.set_yticks(range(len(corr)), corr.columns, fontsize=7)
+    fig.colorbar(im, ax=ax, label="correlation")
+    ax.set_title("Feature correlation (|r| > 0.95 = near-duplicates)")
+    fig.tight_layout()
+    fig.savefig(FIGURE_DIR / "feature_correlation.png", dpi=110)
+    plt.close(fig)
+    cols = list(corr.columns)
+    pairs = [(a, b, corr.loc[a, b]) for i, a in enumerate(cols) for b in cols[i + 1:]
+             if abs(corr.loc[a, b]) > limit]
+    print(f"\nFeature pairs with |correlation| > {limit}:")
+    for a, b, r in sorted(pairs, key=lambda p: -abs(p[2])):
+        print(f"  {a:28s} {b:28s} {r:+.3f}")
 
 if __name__ == "__main__":
     main()
