@@ -1,0 +1,49 @@
+﻿Episode,Label,Code grasp (frame),Video grasp (frame),Code release (frame),Video release (frame),Release height,Landing spot,After release,Tip (frame),Fail reason,Lift (frame),Grasp diff (frames),Release diff (frames),Check,Note,Video grasp (s),Video release (s),Tip (s),Lift (s),Code grasp (s),Code release (s)
+episode_000001,fail,162,157,327,329,low,left_wall,tips_at_once,336,other,173,5,2,OK,"failed because it is too tilted, not a straight release.",5.23,10.97,11.20,5.77,5.40,10.90
+episode_000002,success,291,298,418,415,low,middle,wobbles_stands,,,310,7,3,OK,,9.93,13.83,,10.33,9.70,13.93
+episode_000003,fail,199,201,362,365,low,left_wall,tips_at_once,370,other,205,2,3,OK,"failed because it is too tilted, not a straight release.",6.70,12.17,12.33,6.83,6.63,12.07
+episode_000004,fail,124,128,279,282,low,left_wall,tips_at_once,284,other,133,4,3,OK,failed because it does not landing flatly,4.27,9.40,9.47,4.43,4.13,9.30
+episode_000005,fail,159,161,312,315,low,left_wall,tips_at_once,317,other,167,2,3,OK,"failed because it is too tilted, not a straight release.",5.37,10.50,10.57,5.57,5.30,10.40
+episode_000006,fail,99,111,252,254,low,left_wall,wobbles_tips,258,unsure,112,12,2,OK,,3.70,8.47,8.60,3.73,3.30,8.40
+episode_000007,fail,139,,270,,,,,,,,,,,,,,,,4.63,9.00
+episode_000008,fail,219,,354,,,,,,,,,,,,,,,,7.30,11.80
+episode_000009,success,195,197,308,312,low,left_wall,stands,,,204,2,4,OK,,6.57,10.40,,6.80,6.50,10.27
+episode_000010,fail,200,,318,,,,,,,,,,,,,,,,6.67,10.60
+episode_000011,fail,192,,294,,,,,,,,,,,,,,,,6.40,9.80
+episode_000012,fail,165,,263,,,,,,,,,,,,,,,,5.50,8.77
+episode_000013,fail,191,,314,,,,,,,,,,,,,,,,6.37,10.47
+episode_000014,success,133,136,234,237,low,left_wall,stands,,,145,3,3,OK,,4.53,7.90,,4.83,4.43,7.80
+episode_000015,fail,115,,199,,,,,,,,,,,,,,,,3.83,6.63
+episode_000016,success,163,165,308,311,low,left_wall,stands,,,189,2,3,OK,,5.50,10.37,,6.30,5.43,10.27
+episode_000017,success,134,138,294,296,low,left_wall,wobbles_stands,,,183,4,2,OK,,4.60,9.87,,6.10,4.47,9.80
+episode_000018,fail,155,,231,,,,,,,,,,,,,,,,5.17,7.70
+episode_000019,fail,131,,271,,,,,,,,,,,,,,,,4.37,9.03
+episode_000020,success,166,,325,,,,,,,,,,,,,,,,5.53,10.83
+episode_000021,fail,167,,315,,,,,,,,,,,,,,,,5.57,10.50
+episode_000022,success,102,,246,,,,,,,,,,,,,,,,3.40,8.20
+episode_000023,success,119,,204,,,,,,,,,,,,,,,,3.97,6.80
+episode_000024,success,148,,269,,,,,,,,,,,,,,,,4.93,8.97
+episode_000025,fail,167,,271,,,,,,,,,,,,,,,,5.57,9.03
+episode_000026,success,169,,262,,,,,,,,,,,,,,,,5.63,8.73
+episode_000027,success,118,,228,,,,,,,,,,,,,,,,3.93,7.60
+episode_000028,fail,139,,240,,,,,,,,,,,,,,,,4.63,8.00
+episode_000029,success,130,,254,,,,,,,,,,,,,,,,4.33,8.47
+episode_000030,success,149,,276,,,,,,,,,,,,,,,,4.97,9.20
+episode_000031,success,161,,258,,,,,,,,,,,,,,,,5.37,8.60
+episode_000032,success,149,,277,,,,,,,,,,,,,,,,4.97,9.23
+episode_000033,success,143,,266,,,,,,,,,,,,,,,,4.77,8.87
+episode_000034,success,114,,218,,,,,,,,,,,,,,,,3.80,7.27
+episode_000035,fail,155,,280,,,,,,,,,,,,,,,,5.17,9.33
+episode_000036,success,141,,246,,,,,,,,,,,,,,,,4.70,8.20
+episode_000037,success,148,,257,,,,,,,,,,,,,,,,4.93,8.57
+episode_000038,success,147,,265,,,,,,,,,,,,,,,,4.90,8.83
+episode_000039,success,115,,250,,,,,,,,,,,,,,,,3.83,8.33
+episode_000040,success,115,,218,,,,,,,,,,,,,,,,3.83,7.27
+episode_000041,success,114,,224,,,,,,,,,,,,,,,,3.80,7.47
+episode_000042,success,121,,211,,,,,,,,,,,,,,,,4.03,7.03
+episode_000043,success,115,,218,,,,,,,,,,,,,,,,3.83,7.27
+episode_000044,fail,111,,222,,,,,,,,,,,,,,,,3.70,7.40
+episode_000045,fail,110,,255,,,,,,,,,,,,,,,,3.67,8.50
+episode_000046,success,122,,256,,,,,,,,,,,,,,,,4.07,8.53
+episode_000047,success,147,,272,,,,,,,,,,,,,,,,4.90,9.07
+episode_000048,fail,153,,277,,,,,,,,,,,,,,,,5.10,9.23
