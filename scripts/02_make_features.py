@@ -52,6 +52,7 @@ def main():
     print("\nTop 10 features separating success from fail (|effect size| = difference / std):")
     print(means.head(10).round(3).to_string())
     order_check(table)        # Stage 4
+    unlabelled_check(table)   # Stage 5
 
 def order_check(table: pd.DataFrame) -> None:
     """Stage 4: does a feature just follow recording order (episode 1, 2, 3, ...)?"""
@@ -65,6 +66,18 @@ def order_check(table: pd.DataFrame) -> None:
     print("Features most linked to recording order (|corr| > 0.4 = suspicious):")
     print(check[check["corr_with_order"].abs() > 0.4].to_string())
     check.to_csv(OUTPUT_DIR / "order_check.csv")
+
+def unlabelled_check(table: pd.DataFrame, n: int = 3) -> None:
+    """Stage 5: features from a folder WITHOUT labels must equal the labelled ones."""
+    picks = sorted(DATA_DIR.glob("*/*.csv"))[:n]                    # first n CSVs (any label)
+    with tempfile.TemporaryDirectory() as tmp:                     # deleted automatically after
+        for p in picks:
+            shutil.copy(p, tmp)                                    # flat folder, like demo day
+        demo = build_feature_table(load_unlabelled(tmp))
+    ref = table.set_index("episode").loc[demo["episode"]].drop(columns="label")
+    same = np.allclose(demo.set_index("episode").drop(columns="label").to_numpy(), ref.to_numpy())
+    print(f"\nUnlabelled check on {list(demo['episode'])}: labels = {list(demo['label'])}, "
+          f"features identical = {same}")
 
 if __name__ == "__main__":
     main()
