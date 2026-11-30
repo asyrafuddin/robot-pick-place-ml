@@ -44,6 +44,12 @@ def _jerk(arm: np.ndarray) -> float:
         return 0.0
     return float(np.linalg.norm(np.diff(arm, n=3, axis=0), axis=1).mean() * FPS**3)
 
+def _window(n: int, start: int, end: int) -> slice:
+    """Frames start..end-1, clipped so the window never goes outside the episode (0..n-1)."""
+    start = max(start, 0)                  # cannot start before the first frame
+    end = min(end, n)                      # cannot end after the last frame
+    end = max(end, start + 1)              # always keep at least one frame
+    return slice(start, end)
 
 def extract_features(ep: Episode) -> dict:
     a_arm = ep.action[LEFT_ARM].to_numpy()
@@ -81,6 +87,18 @@ def extract_features(ep: Episode) -> dict:
     for j in LEFT_ARM:
         f[f"{j}_at_release"] = ep.action[j].iloc[w].mean()
         f[f"{j}_range"] = np.ptp(ep.action[j].to_numpy())
+    # --- Stage 2: release-moment features (videos: fails = hand opens too high / bottle wobbles) ---
+    # We use STATE (measured) here: it shows where the arm really was and how it really moved.
+    s_speed = _speed(s_arm)                          # measured left-arm speed per frame (rad/s)
+    pre_1s = _window(n, release - FPS, release)      # the 1 s (30 frames) before release
+    pre_05s = _window(n, release - FPS // 2, release)  # the 0.5 s (15 frames) before release
+    post_1s = _window(n, release, release + FPS)     # the 1 s (30 frames) after release
+    for j in ["l_sh_p", "l_el_p", "l_wr_p"]:         # shoulder, elbow, wrist pitch = arm height
+        x = ep.state[j].to_numpy()
+        f[f"{j}_pre_release_mean"] = x[pre_1s].mean()            # average pose just before letting go
+        f[f"{j}_pre_release_drop"] = x[pre_1s][-1] - x[pre_1s][0]  # how far it moved in that second
+    f["speed_pre_release"] = s_speed[pre_05s].mean()   # still moving fast when letting go?
+    f["speed_post_release"] = s_speed[post_1s].mean()  # wobble right after letting go
     return {k: float(v) for k, v in f.items()}
 
 

@@ -50,6 +50,13 @@ def plot_joints(episodes, joints, source, filename):
 
 
 def plot_hand_with_phases(episodes):
+        # Stage 1: print detected phases so we can check them against the videos
+    check = ["episode_000002", "episode_000009", "episode_000001", "episode_000008", "episode_000021"]
+    for ep in episodes:
+        if ep.name in check:
+            g, r = find_phases(ep)   # grasp and release frame numbers
+            print(f"{ep.name} ({NAMES[ep.label]}): grasp frame {g} = {g/30:.2f}s, "
+                  f"release frame {r} = {r/30:.2f}s")
     fig, axes = plt.subplots(1, 2, figsize=(14, 4), sharey=True)
     for ax, label in zip(axes, (1, 0)):
         for ep in episodes:

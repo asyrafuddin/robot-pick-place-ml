@@ -1,0 +1,49 @@
+﻿Episode,Label,Code grasp (frame),Video grasp (frame),Code release (frame),Video release (frame),Release height,Landing spot,After release,Tip (frame),Fail reason,Lift (frame),Grasp diff (frames),Release diff (frames),Check,Note,Video grasp (s),Video release (s),Tip (s),Lift (s),Code grasp (s),Code release (s)
+episode_000001,fail,162,157,327,329,low,left_wall,tips_at_once,336,other,173,5,2,OK,"failed because it is too tilted, not a straight release.",5.23,10.97,11.20,5.77,5.40,10.90
+episode_000002,success,291,298,418,415,low,middle,wobbles_stands,,,310,7,3,OK,,9.93,13.83,,10.33,9.70,13.93
+episode_000003,fail,199,201,362,365,low,left_wall,tips_at_once,370,other,205,2,3,OK,"failed because it is too tilted, not a straight release.",6.70,12.17,12.33,6.83,6.63,12.07
+episode_000004,fail,124,128,279,282,low,left_wall,tips_at_once,284,other,133,4,3,OK,failed because it does not landing flatly,4.27,9.40,9.47,4.43,4.13,9.30
+episode_000005,fail,159,161,312,315,low,left_wall,tips_at_once,317,other,167,2,3,OK,"failed because it is too tilted, not a straight release.",5.37,10.50,10.57,5.57,5.30,10.40
+episode_000006,fail,99,111,252,254,low,left_wall,wobbles_tips,258,unsure,112,12,2,OK,,3.70,8.47,8.60,3.73,3.30,8.40
+episode_000007,fail,139,148,270,273,low,left_wall,wobbles_tips,275,wobble,156,9,3,OK,"landed almost flatly, but it is not quite balanced make it wobble and tips.",4.93,9.10,9.17,5.20,4.63,9.00
+episode_000008,fail,219,222,354,357,low,left_wall,wobbles_tips,360,wobble,237,3,3,OK,,7.40,11.90,12.00,7.90,7.30,11.80
+episode_000009,success,195,197,308,312,low,left_wall,stands,,,204,2,4,OK,,6.57,10.40,,6.80,6.50,10.27
+episode_000010,fail,200,203,318,320,low,left_wall,wobbles_tips,324,wobble,219,3,2,OK,,6.77,10.67,10.80,7.30,6.67,10.60
+episode_000011,fail,192,194,294,296,low,left_wall,tips_at_once,299,other,198,2,2,OK,too tilted when landing,6.47,9.87,9.97,6.60,6.40,9.80
+episode_000012,fail,165,168,263,265,low,left_wall,tips_at_once,267,other,174,3,2,OK,too tilted when landing,5.60,8.83,8.90,5.80,5.50,8.77
+episode_000013,fail,191,194,314,317,low,left_wall,wobbles_tips,321,other,210,3,3,OK,"landed flatly, but not stable wobbles and tips",6.47,10.57,10.70,7.00,6.37,10.47
+episode_000014,success,133,136,234,237,low,left_wall,stands,,,145,3,3,OK,,4.53,7.90,,4.83,4.43,7.80
+episode_000015,fail,115,119,199,201,low,left_wall,wobbles_tips,204,other,129,4,2,OK,unstable after landing.,3.97,6.70,6.80,4.30,3.83,6.63
+episode_000016,success,163,165,308,311,low,left_wall,stands,,,189,2,3,OK,,5.50,10.37,,6.30,5.43,10.27
+episode_000017,success,134,138,294,296,low,left_wall,wobbles_stands,,,183,4,2,OK,,4.60,9.87,,6.10,4.47,9.80
+episode_000018,fail,155,161,231,234,high,left_wall,tips_at_once,236,too_high,168,6,3,OK,it's bouncing after it done landing,5.37,7.80,7.87,5.60,5.17,7.70
+episode_000019,fail,131,134,271,273,touching,rim,wobbles_tips,274,wobble,146,3,2,OK,"after it release, it wobbles and touch the back wall. (the wall is not the reason it fell, it is because it is too tilted position)",4.47,9.10,9.13,4.87,4.37,9.03
+episode_000020,success,166,169,325,326,touching,left_wall,wobbles_stands,,,185,3,1,OK,,5.63,10.87,,6.17,5.53,10.83
+episode_000021,fail,167,167,315,315,touching,left_wall,wobbles_tips,318,unsure,189,0,0,OK,"it release is too low, and it move the yellow box and touch back and left wall when released",5.57,10.50,10.60,6.30,5.57,10.50
+episode_000022,success,102,105,246,248,touching,left_wall,stands,,,117,3,2,OK,"it touch the left wall first, and then move the box a little (since it is held quite low until it is dropped)",3.50,8.27,,3.90,3.40,8.20
+episode_000023,success,119,123,204,207,high,left_wall,wobbles_stands,,,134,4,3,OK,,4.10,6.90,,4.47,3.97,6.80
+episode_000024,success,148,152,269,270,touching,left_wall,wobbles_stands,,,159,4,1,OK,,5.07,9.00,,5.30,4.93,8.97
+episode_000025,fail,167,171,271,273,touching,rim,wobbles_tips,275,wobble,174,4,2,OK,"unbalanced when landed, make its wobbles and tip",5.70,9.10,9.17,5.80,5.57,9.03
+episode_000026,success,169,171,262,264,low,rim,wobbles_stands,,,177,2,2,OK,,5.70,8.80,,5.90,5.63,8.73
+episode_000027,success,118,120,228,231,low,rim,wobbles_stands,,,123,2,3,OK,,4.00,7.70,,4.10,3.93,7.60
+episode_000028,fail,139,143,240,241,low,left_wall,wobbles_tips,245,wobble,152,4,1,OK,"upward movement is too low and verticle movement is fast, it makes the bottle hit the left wall and move the box, after that the upward movement increase and continue as usual",4.77,8.03,8.17,5.07,4.63,8.00
+episode_000029,success,130,134,254,256,touching,left_wall,stands,,,146,4,2,OK,,4.47,8.53,,4.87,4.33,8.47
+episode_000030,success,149,152,276,279,touching,left_wall,wobbles_stands,,,160,3,3,OK,it hit the back wall (rim) and the rim help it the wobble stables and stand.,5.07,9.30,,5.33,4.97,9.20
+episode_000031,success,161,165,258,261,touching,left_wall,wobbles_stands,,,171,4,3,OK,"it mostly like it put the bottle since at 258 frames where it is supposely to release, the hand actually move a bit downward while releasing the bottle.",5.50,8.70,,5.70,5.37,8.60
+episode_000032,success,149,153,277,279,low,left_wall,wobbles_stands,,,162,4,2,OK,,5.10,9.30,,5.40,4.97,9.23
+episode_000033,success,143,149,266,269,low,left_wall,wobbles_stands,,,164,6,3,OK,,4.97,8.97,,5.47,4.77,8.87
+episode_000034,success,114,117,218,221,low,left_wall,wobbles_stands,,,126,3,3,OK,it is not wobble too hard,3.90,7.37,,4.20,3.80,7.27
+episode_000035,fail,155,159,280,282,low,rim,wobbles_tips,284,rim,165,4,2,OK,"it hit the back wall, make the wobble move more to the left instead of a circular (maybe reason why it tip)",5.30,9.40,9.47,5.50,5.17,9.33
+episode_000036,success,141,147,246,248,touching,rim,wobbles_stands,,,162,6,2,OK,it hit the back wall (rim) and the rim help it the wobble stables and stand.,4.90,8.27,,5.40,4.70,8.20
+episode_000037,success,148,152,257,260,touching,left_wall,wobbles_stands,,,168,4,3,OK,,5.07,8.67,,5.60,4.93,8.57
+episode_000038,success,147,150,265,268,low,left_wall,wobbles_stands,,,158,3,3,OK,,5.00,8.93,,5.27,4.90,8.83
+episode_000039,success,115,119,250,253,low,left_wall,wobbles_stands,,,135,4,3,OK,,3.97,8.43,,4.50,3.83,8.33
+episode_000040,success,115,119,218,220,low,left_wall,wobbles_stands,,,129,4,2,OK,,3.97,7.33,,4.30,3.83,7.27
+episode_000041,success,114,117,224,228,low,left_wall,unsure,,,125,3,4,OK,"it is stand, but it more like lean on both back and left wall",3.90,7.60,,4.17,3.80,7.47
+episode_000042,success,121,125,211,212,low,left_wall,wobbles_stands,,,134,4,1,OK,it hit both the back wall (rim) and the left wall and the rim help it the wobble stables and stand.,4.17,7.07,,4.47,4.03,7.03
+episode_000043,success,115,119,218,220,low,rim,wobbles_stands,,,126,4,2,OK,,3.97,7.33,,4.20,3.83,7.27
+episode_000044,fail,111,116,222,226,low,rim,wobbles_tips,228,other,124,5,4,OK,looks like it slipping (maybe) but mostly it landed too tilted,3.87,7.53,7.60,4.13,3.70,7.40
+episode_000045,fail,110,115,255,257,low,rim,tips_at_once,259,rim,126,5,2,OK,,3.83,8.57,8.63,4.20,3.67,8.50
+episode_000046,success,122,125,256,258,low,left_wall,stands,,,131,3,2,OK,,4.17,8.60,,4.37,4.07,8.53
+episode_000047,success,147,150,272,275,low,left_wall,wobbles_stands,,,165,3,3,OK,,5.00,9.17,,5.50,4.90,9.07
+episode_000048,fail,153,153,277,280,low,left_wall,wobbles_tips,283,wobble,166,0,3,OK,,5.10,9.33,9.43,5.53,5.10,9.23
