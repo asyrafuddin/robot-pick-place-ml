@@ -7,8 +7,8 @@ Usage (run from the repo folder):
 It reads every CSV in <folder> (and its subfolders) and writes one row per CSV:
     episode, pred_label, p_success, cluster, cluster_name, score
 
-STAGE 1: the model, cluster and score are still DUMMY values.
-They get replaced by the real parts in later stages.
+STAGE 2: features are REAL (P1's extract_features).
+The model, cluster and score are still DUMMY values; they come in later stages.
 """
 import argparse
 import sys
@@ -17,6 +17,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.config import OUTPUT_DIR
+from src.features import extract_features
 from src.load import load_episode
 
 # The exact columns the professor expects, in this order.
@@ -39,6 +40,25 @@ def load_folder(folder: Path) -> list:
     return episodes
 
 
+def make_feature_table(episodes: list) -> pd.DataFrame:
+    """Turn every episode into one row of numbers with P1's extract_features.
+
+    If one episode cannot be turned into features (for example a strange file),
+    we print a warning and leave its numbers empty (NaN) instead of crashing.
+    That episode still gets a row in predictions.csv.
+    """
+    rows = []
+    for ep in episodes:
+        row = {"episode": ep.name}
+        try:
+            row.update(extract_features(ep))        # the 36 numbers for this episode
+        except Exception as err:
+            print(f"WARNING: no features for {ep.name}: {err}")
+        rows.append(row)
+    # Columns that one episode is missing are filled with NaN automatically.
+    return pd.DataFrame(rows)
+
+
 def main():
     # 1. Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Predict success/fail, cluster and score for robot episodes.")
@@ -57,11 +77,15 @@ def main():
         sys.exit(f"ERROR: no readable CSV files in {folder}")
     print(f"loaded {len(episodes)} episodes from {folder}")
 
-    # 3. Make one row per episode. DUMMY values for now (Stage 1).
+    # 3. Turn each episode into numbers (features). REAL from Stage 2.
+    features = make_feature_table(episodes)
+    print(f"features: {features.shape[0]} episodes x {features.shape[1] - 1} features")
+
+    # 4. Make one row of answers per episode. Still DUMMY (replaced in Stages 3-5).
     rows = []
-    for ep in episodes:
+    for name in features["episode"]:
         rows.append({
-            "episode": ep.name,
+            "episode": name,
             "pred_label": 1,          # dummy: always "success"
             "p_success": 0.5,         # dummy: "don't know"
             "cluster": 0,             # dummy
@@ -69,7 +93,7 @@ def main():
             "score": 50,              # dummy: middle of 0-100
         })
 
-    # 4. Save the table.
+    # 5. Save the table.
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)   # create outputs/ if missing
     pd.DataFrame(rows, columns=COLUMNS).to_csv(out, index=False)
