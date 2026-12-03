@@ -1,0 +1,17 @@
+episode,true,pred,p_success,Release height,Landing spot,After release,Fail reason,Note
+episode_000020,success,fail,0.12,touching,left_wall,wobbles_stands,,
+episode_000016,success,fail,0.26,low,left_wall,stands,,
+episode_000032,success,fail,0.35,low,left_wall,wobbles_stands,,
+episode_000042,success,fail,0.37,low,left_wall,wobbles_stands,,it hit both the back wall (rim) and the left wall and the rim help it the wobble stables and stand.
+episode_000023,success,fail,0.38,high,left_wall,wobbles_stands,,
+episode_000040,success,fail,0.42,low,left_wall,wobbles_stands,,
+episode_000009,success,fail,0.44,low,left_wall,stands,,
+episode_000002,success,fail,0.45,low,middle,wobbles_stands,,
+episode_000001,fail,success,0.51,low,left_wall,tips_at_once,other,"failed because it is too tilted, not a straight release."
+episode_000013,fail,success,0.55,low,left_wall,wobbles_tips,other,"landed flatly, but not stable wobbles and tips"
+episode_000044,fail,success,0.56,low,rim,wobbles_tips,other,looks like it slipping (maybe) but mostly it landed too tilted
+episode_000018,fail,success,0.58,high,left_wall,tips_at_once,too_high,it's bouncing after it done landing
+episode_000021,fail,success,0.64,touching,left_wall,wobbles_tips,unsure,"it release is too low, and it move the yellow box and touch back and left wall when released"
+episode_000035,fail,success,0.67,low,rim,wobbles_tips,rim,"it hit the back wall, make the wobble move more to the left instead of a circular (maybe reason why it tip)"
+episode_000028,fail,success,0.69,low,left_wall,wobbles_tips,wobble,"upward movement is too low and verticle movement is fast, it makes the bottle hit the left wall and move the box, after that the upward movement increase and continue as usual"
+episode_000025,fail,success,0.71,touching,rim,wobbles_tips,wobble,"unbalanced when landed, make its wobbles and tip"
