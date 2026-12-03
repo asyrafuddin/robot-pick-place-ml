@@ -93,3 +93,28 @@ def scale(ep: Episode, rng: np.random.Generator, low: float = 0.95, high: float 
         df[arm_cols] = mean + factor * (df[arm_cols] - mean)         # stretch the movement around it
         new[source] = df
     return replace(ep, **new)
+
+
+def augment(episodes: list, n_copies: int, seed: int = 42) -> list:
+    """Make n_copies random copies of every episode. Returns ONLY the copies (not the originals).
+
+    10 episodes in -> 10 x n_copies episodes out.
+    Each copy uses a random mix of the four methods (each one is used with 50% chance, and
+    at least one is always used). Copies are named episode_000002_aug1, _aug2, ...
+    so we can always tell which original they came from.
+    """
+    rng = np.random.default_rng(seed)                  # same seed -> same copies every time
+    # Order matters: crop first (needs the original timing), noise LAST (so stretch cannot smooth it).
+    methods = [crop, stretch, scale, add_noise]
+    copies = []
+    for ep in episodes:
+        for i in range(1, n_copies + 1):
+            use = rng.random(len(methods)) < 0.5       # True/False for each method
+            if not use.any():                          # make sure at least one method is used
+                use[rng.integers(len(methods))] = True
+            new = ep
+            for method, used in zip(methods, use):
+                if used:
+                    new = method(new, rng)             # each method returns a NEW episode
+            copies.append(replace(new, name=f"{ep.name}_aug{i}"))
+    return copies
