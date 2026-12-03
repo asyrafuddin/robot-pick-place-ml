@@ -1,17 +1,18 @@
 """P3: Classification -- predict success (1) or fail (0) for each episode.
 
 Final setup (chosen in notebooks/classification.ipynb):
-  - features : outputs/features.csv minus the 9 features linked to recording order
-  - model    : SimpleImputer -> StandardScaler -> SelectKBest(f_classif, k=10)
-               -> RandomForest(300 trees, max_depth=2, class_weight="balanced")
-  - no augmentation (SMOTE / noise gave no reliable gain over 50 repeated splits)
+- features : outputs/features.csv minus the 8 features linked to recording order (P1's list) 
+- model    : SimpleImputer -> StandardScaler -> SelectKBest(f_classif, k=10)
+-> RandomForest(300 trees, max_depth=2, class_weight="balanced")
+- no augmentation (SMOTE / noise and P2's make_train_set gave no reliable gain over 50 repeated splits)
 
 Run from the machine_learning folder:
     python src/classify.py
 
 It prints the cross-validated results on outputs/folds.csv and saves:
-    models/classifier.joblib   final model trained on all 48 episodes (for predict.py)
+    outputs/model.joblib       final model trained on all 48 episodes (for predict.py)
     outputs/p_success.csv      cross-validated p_success per episode (for P5's score)
+    outputs/top_features.csv   the final model's features, ranked by importance (for P5's score)
 
 predict.py uses it like this:
     from src.classify import load_classifier, predict
@@ -34,9 +35,9 @@ from sklearn.model_selection import LeaveOneOut, PredefinedSplit, cross_val_pred
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.config import OUTPUT_DIR, PROJECT_DIR, SEED
+from src.config import OUTPUT_DIR, SEED
 
-MODEL_PATH = PROJECT_DIR / "models" / "classifier.joblib"
+MODEL_PATH = OUTPUT_DIR / "model.joblib"
 THRESHOLD = 0.5               # p_success >= THRESHOLD -> pred_label 1 (success)
 UNCERTAIN_BAND = (0.4, 0.6)   # p_success inside this range -> confidence "low"
 
@@ -128,6 +129,27 @@ def train_and_save(X, y):
     print("saved", MODEL_PATH)
     return model
 
+def save_top_features(model, X, y, path=OUTPUT_DIR / "top_features.csv"):
+    """The final model's features, ranked by random-forest importance (for P5's score).
+
+    direction: what a HIGHER value of the feature goes with in the training data
+    (mean of successes vs mean of fails).
+    """
+    chosen = X.columns[model.named_steps["selectkbest"].get_support()]
+    importance = model.named_steps["randomforestclassifier"].feature_importances_
+    success_mean = X.loc[y == 1, chosen].mean()
+    fail_mean = X.loc[y == 0, chosen].mean()
+    table = pd.DataFrame({
+        "feature": chosen,
+        "importance": importance.round(3),
+        "higher_means": np.where(success_mean.to_numpy() > fail_mean.to_numpy(), "success", "fail"),
+        "success_mean": success_mean.to_numpy().round(4),
+        "fail_mean": fail_mean.to_numpy().round(4),
+    }).sort_values("importance", ascending=False)
+    table.insert(0, "rank", range(1, len(table) + 1))
+    table.to_csv(path, index=False)
+    print("saved", path)
+    return table
 
 # used by predict.py
 def load_classifier(path: Path = MODEL_PATH) -> dict:
@@ -158,15 +180,14 @@ def predict(clf: dict, features: pd.DataFrame) -> pd.DataFrame:
 
 def main():
     X, y, folds, episodes = load_training_data()
-    print(f"{len(X)} episodes, {X.shape[1]} features "
-          f"({len(ORDER_LINKED)} order-linked features removed)\n")
+    print(f"{len(X)} episodes, {X.shape[1]} features " f"({len(ORDER_LINKED)} order-linked features removed)\n")
 
     handoff = evaluate(X, y, folds, episodes)
     handoff.to_csv(OUTPUT_DIR / "p_success.csv", index=False)
     print("saved", OUTPUT_DIR / "p_success.csv\n")
 
-    train_and_save(X, y)
-
+    model = train_and_save(X, y)
+    print(save_top_features(model, X, y).to_string(index=False))
 
 if __name__ == "__main__":
     main()
