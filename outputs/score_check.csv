@@ -1,0 +1,49 @@
+episode,label,score,p_success,motion_quality,After release,Fail reason,Note
+episode_000026,1,84.9,0.715,0.982,wobbles_stands,,
+episode_000030,1,84.5,0.831,0.858,wobbles_stands,,it hit the back wall (rim) and the rim help it the wobble stables and stand.
+episode_000022,1,84.2,0.832,0.853,stands,,"it touch the left wall first, and then move the box a little (since it is held quite low until it is dropped)"
+episode_000031,1,83.6,0.727,0.945,wobbles_stands,,"it mostly like it put the bottle since at 258 frames where it is supposely to release, the hand actually move a bit downward while releasing the bottle."
+episode_000037,1,83.4,0.874,0.793,wobbles_stands,,
+episode_000043,1,81.1,0.818,0.805,wobbles_stands,,
+episode_000047,1,77.0,0.802,0.739,wobbles_stands,,
+episode_000029,1,76.8,0.77,0.767,stands,,
+episode_000038,1,76.6,0.84,0.691,wobbles_stands,,
+episode_000028,0,71.9,0.686,0.752,wobbles_tips,wobble,"upward movement is too low and verticle movement is fast, it makes the bottle hit the left wall and move the box, after that the upward movement increase and continue as usual"
+episode_000027,1,70.0,0.743,0.658,wobbles_stands,,
+episode_000025,0,64.2,0.71,0.574,wobbles_tips,wobble,"unbalanced when landed, make its wobbles and tip"
+episode_000046,1,60.2,0.669,0.536,stands,,
+episode_000039,1,59.0,0.668,0.512,wobbles_stands,,
+episode_000033,1,58.4,0.67,0.498,wobbles_stands,,
+episode_000036,1,57.0,0.534,0.606,wobbles_stands,,it hit the back wall (rim) and the rim help it the wobble stables and stand.
+episode_000034,1,56.0,0.612,0.509,wobbles_stands,,it is not wobble too hard
+episode_000021,0,55.8,0.644,0.472,wobbles_tips,unsure,"it release is too low, and it move the yellow box and touch back and left wall when released"
+episode_000035,0,54.8,0.669,0.426,wobbles_tips,rim,"it hit the back wall, make the wobble move more to the left instead of a circular (maybe reason why it tip)"
+episode_000041,1,54.5,0.683,0.407,unsure,,"it is stand, but it more like lean on both back and left wall"
+episode_000017,1,54.2,0.529,0.555,wobbles_stands,,
+episode_000044,0,53.6,0.559,0.513,wobbles_tips,other,looks like it slipping (maybe) but mostly it landed too tilted
+episode_000014,1,51.8,0.577,0.458,stands,,
+episode_000001,0,50.9,0.512,0.505,tips_at_once,other,"failed because it is too tilted, not a straight release."
+episode_000002,1,50.2,0.449,0.556,wobbles_stands,,
+episode_000013,0,50.1,0.552,0.45,wobbles_tips,other,"landed flatly, but not stable wobbles and tips"
+episode_000018,0,49.3,0.575,0.41,tips_at_once,too_high,it's bouncing after it done landing
+episode_000009,1,48.0,0.437,0.523,stands,,
+episode_000015,0,46.0,0.476,0.444,wobbles_tips,other,unstable after landing.
+episode_000012,0,42.5,0.444,0.405,tips_at_once,other,too tilted when landing
+episode_000003,0,42.3,0.434,0.412,tips_at_once,other,"failed because it is too tilted, not a straight release."
+episode_000024,1,41.7,0.503,0.331,wobbles_stands,,
+episode_000011,0,40.4,0.402,0.406,tips_at_once,other,too tilted when landing
+episode_000016,1,39.3,0.259,0.526,stands,,
+episode_000010,0,39.2,0.435,0.35,wobbles_tips,wobble,
+episode_000032,1,38.3,0.35,0.417,wobbles_stands,,
+episode_000040,1,37.5,0.42,0.33,wobbles_stands,,
+episode_000023,1,37.2,0.383,0.361,wobbles_stands,,
+episode_000042,1,35.9,0.375,0.344,wobbles_stands,,it hit both the back wall (rim) and the left wall and the rim help it the wobble stables and stand.
+episode_000045,0,35.7,0.384,0.33,tips_at_once,rim,
+episode_000048,0,31.4,0.212,0.417,wobbles_tips,wobble,
+episode_000019,0,30.8,0.257,0.359,wobbles_tips,wobble,"after it release, it wobbles and touch the back wall. (the wall is not the reason it fell, it is because it is too tilted position)"
+episode_000020,1,29.7,0.125,0.47,wobbles_stands,,
+episode_000007,0,27.1,0.302,0.24,wobbles_tips,wobble,"landed almost flatly, but it is not quite balanced make it wobble and tips."
+episode_000004,0,21.3,0.119,0.307,tips_at_once,other,failed because it does not landing flatly
+episode_000006,0,20.3,0.17,0.236,wobbles_tips,unsure,
+episode_000008,0,13.1,0.155,0.106,wobbles_tips,wobble,
+episode_000005,0,10.9,0.134,0.084,tips_at_once,other,"failed because it is too tilted, not a straight release."

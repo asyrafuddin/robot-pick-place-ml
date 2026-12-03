@@ -36,6 +36,26 @@ For all three features, a **low** value means more likely to fail, so a low valu
 - **Percentiles, not min/max**, so one unusual episode does not squeeze the others into a small range.
 - **Robust on demo day.** Values outside the training range are clipped to 0 or 1, and a missing value counts as neutral (0.5) instead of crashing.
 
-## Check
+## Check (Stage 4)
 
-See Stage 4 (to be added): mean score of successes vs fails, ROC AUC of the score, and the highest and lowest episodes checked against their videos.
+`python scripts/06_score_check.py`, on the 48 training episodes. `p_success` is P3's **cross-validated** value, so each episode's probability comes from a model that never saw it.
+
+| | Successes (27) | Fails (21) |
+|---|---|---|
+| Mean score | **59.7** | **40.6** |
+| Median | 57.0 | 42.3 |
+| Range | 29.7 – 84.9 | 10.9 – 71.9 |
+
+| Ranking quality (ROC AUC, 0.5 = random) | |
+|---|---|
+| Final score | **0.772** |
+| `p_success` only | 0.740 |
+| `motion_quality` only | 0.802 |
+
+- Successes score about **19 points higher** on average.
+- The **top 3** (episodes 26, 30, 22) are all successes and the **bottom 3** (5, 8, 6) are all fails; P1's video notes describe the bottom 3 as tipping (tilted release or wobble).
+- The ranges overlap: some fails score above some successes. This matches the classifier's limit (about 2 in 3 correct): the joint data does not show everything about how the bottle lands.
+
+**Why keep 50/50 even though motion alone scores higher (0.802)?** The motion features, their directions and their weights were chosen by looking at all 48 labelled episodes, so 0.802 is optimistic. `p_success` (0.740) is fully cross-validated. Mixing the two is safer on new data than trusting either alone.
+
+Figure: `outputs/figures/score_by_label.png`. Full table: `outputs/score_check.csv`.
