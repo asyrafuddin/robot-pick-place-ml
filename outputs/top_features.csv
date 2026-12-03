@@ -1,0 +1,11 @@
+rank,feature,importance,higher_means,success_mean,fail_mean
+1,l_el_p_at_release,0.191,success,-0.7368,-0.7944
+2,l_sh_r_range,0.179,success,0.5363,0.4868
+3,speed_post_release,0.155,success,0.6652,0.5733
+4,track_err_arm_mean,0.137,success,0.0391,0.0358
+5,arm_jerk,0.08,success,1122.7971,1073.6959
+6,arm_speed_mean,0.073,success,0.7236,0.6845
+7,l_el_p_pre_release_mean,0.065,success,-0.8216,-0.8694
+8,l_wr_p_range,0.05,success,0.4066,0.3725
+9,l_el_p_range,0.043,success,0.591,0.5319
+10,track_err_arm_max,0.028,success,0.2489,0.2291
