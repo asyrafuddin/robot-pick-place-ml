@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from .config import FPS
-from .features import find_phases
+from .features import build_feature_table, find_phases
 from .load import Episode
 
 # After the release we keep at least this many frames (1 s), because speed_post_release
@@ -118,3 +118,39 @@ def augment(episodes: list, n_copies: int, seed: int = 42) -> list:
                     new = method(new, rng)             # each method returns a NEW episode
             copies.append(replace(new, name=f"{ep.name}_aug{i}"))
     return copies
+
+
+def original_name(name: str) -> str:
+    """episode_000002_aug3 -> episode_000002 (names without _aug are returned unchanged)."""
+    return name.split("_aug")[0]
+
+
+def make_train_set(train_episodes: list, n_copies: int, seed: int = 42, test_episodes: list = None):
+    """Feature table of the training episodes: the originals PLUS n_copies augmented copies of each.
+
+    Call this INSIDE each cross-validation fold, and give it ONLY the training episodes:
+        train = [e for e in episodes if e.name in train_names]
+        test  = [e for e in episodes if e.name in test_names]
+        table = make_train_set(train, n_copies=5, seed=42, test_episodes=test)
+    The table has the same columns as build_feature_table (episode, label, then the features),
+    so it can be used exactly like features.csv. n_copies=0 gives the originals only.
+
+    Test episodes are NEVER augmented. Pass them as test_episodes so this function can check
+    that no training episode (or the original of a copy) is also in the test fold.
+    """
+    names = [ep.name for ep in train_episodes]
+    # Check 1: the input must be original episodes, not copies made earlier.
+    already_copies = [n for n in names if "_aug" in n]
+    if already_copies:
+        raise ValueError(f"train_episodes already has augmented copies: {already_copies[:3]}")
+    # Check 2: no training episode is in the test fold.
+    if test_episodes is not None:
+        overlap = set(names) & {ep.name for ep in test_episodes}
+        if overlap:
+            raise ValueError(f"leakage: these episodes are in both train and test: {sorted(overlap)[:3]}")
+
+    copies = augment(train_episodes, n_copies, seed) if n_copies > 0 else []
+    # Check 3: every copy must come from a training episode (true by construction, but we verify).
+    if not all(original_name(c.name) in set(names) for c in copies):
+        raise ValueError("an augmented copy does not come from a training episode")
+    return build_feature_table(train_episodes + copies)             # originals first, then copies
