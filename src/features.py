@@ -21,15 +21,25 @@ def hand_closure(ep: Episode, source: str = "action") -> np.ndarray:
 
 
 def find_phases(ep: Episode) -> tuple[int, int]:
-    """Return (grasp_frame, release_frame). Falls back to sensible values if not found."""
+    """Return (grasp_frame, release_frame) of the LONGEST time the hand stays closed.
+
+    The robot sometimes closes its hand, misses the object and tries again
+    (sim episodes 3 and 11). The real hold is the longest closed period, not the first one.
+    """
     closure = hand_closure(ep)
     peak = closure.max()
-    if peak <= 1e-6:                       # hand never closed
+    if peak <= 1e-6:                                   # hand never closed
         return len(closure) - 1, len(closure) - 1
-    closed = closure > GRASP_THRESHOLD * peak
-    grasp = int(np.argmax(closed))
-    after = np.where(~closed[grasp:])[0]
-    release = grasp + int(after[0]) if len(after) else len(closure) - 1
+    closed = closure > GRASP_THRESHOLD * peak          # True on every frame the hand is closed
+
+    # find every closed period: +1 where one starts, -1 just after it ends
+    edges = np.diff(np.concatenate(([0], closed.astype(int), [0])))
+    starts = np.flatnonzero(edges == 1)                # first frame of each closed period
+    ends = np.flatnonzero(edges == -1)                 # first open frame after each period
+
+    longest = int(np.argmax(ends - starts))            # the period that lasts the most frames
+    grasp = int(starts[longest])
+    release = int(min(ends[longest], len(closure) - 1))
     return grasp, release
 
 
