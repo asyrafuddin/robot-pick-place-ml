@@ -1,0 +1,44 @@
+﻿Episode,Label,FPS,Code grasp (frame),Video grasp (frame),Code release (frame),Video release (frame),Tilt / rotation,When,Final pose,Position in box,Label agrees?,Proposed label,Grasp diff (s),Release diff (s),Check,Note,Video grasp (s),Video release (s),Code grasp (s),Code release (s)
+episode_000003,success,9.31,200,204,267,271,none,none,flat,middle,yes,success,0.43,0.43,OK,,21.91,29.11,21.48,28.68
+episode_000004,success,9.31,103,105,157,161,slight,while_falling,flat,middle,yes,success,0.21,0.43,OK,,11.28,17.29,11.06,16.86
+episode_000006,success,9.31,102,106,151,155,slight,while_falling,flat,middle,yes,success,0.43,0.43,OK,,11.39,16.65,10.96,16.22
+episode_000007,success,9.31,88,90,132,136,none,none,flat,middle,yes,success,0.21,0.43,OK,,9.67,14.61,9.45,14.18
+episode_000009,success,9.31,80,84,124,128,none,none,flat,middle,yes,success,0.43,0.43,OK,,9.02,13.75,8.59,13.32
+episode_000011,fail,9.31,178,180,222,226,none,none,flat,near_wall,yes,fail,0.21,0.43,OK,when landing it is on_edge,19.33,24.27,19.12,23.85
+episode_000012,success,9.31,104,105,156,160,unsure,while_falling,flat,middle,yes,success,0.11,0.43,OK,,11.28,17.19,11.17,16.76
+episode_000013,fail,9.31,88,90,129,134,clear,while_falling,flat,middle,yes,fail,0.21,0.54,CHECK,,9.67,14.39,9.45,13.86
+episode_000014,fail,9.31,91,92,117,139,clear,while_falling,flat,middle,yes,fail,0.11,2.36,CHECK,,9.88,14.93,9.77,12.57
+episode_000015,success,9.31,87,88,129,134,slight,while_falling,flat,middle,yes,success,0.11,0.54,CHECK,,9.45,14.39,9.34,13.86
+episode_000016,fail,9.31,103,106,143,148,clear,while_falling,flat,middle,yes,fail,0.32,0.54,CHECK,when landing it is on_edge,11.39,15.90,11.06,15.36
+episode_000017,fail,9.31,91,93,143,148,clear,while_falling,flat,middle,yes,fail,0.21,0.54,CHECK,when landing it is on_edge,9.99,15.90,9.77,15.36
+episode_000018,fail,9.31,99,102,158,162,clear,while_falling,flat,middle,yes,fail,0.32,0.43,OK,,10.96,17.40,10.63,16.97
+episode_000019,fail,9.31,95,98,141,145,clear,on_landing,flat,middle,yes,fail,0.32,0.43,OK,when landing it is on_edge,10.53,15.57,10.20,15.15
+episode_000021,success,9.31,88,91,136,141,none,none,flat,middle,yes,success,0.32,0.54,CHECK,,9.77,15.15,9.45,14.61
+episode_000022,fail,9.31,112,111,159,165,slight,while_falling,flat,middle,yes,fail,0.11,0.64,CHECK,when landing it is on_edge,11.92,17.72,12.03,17.08
+episode_000023,fail,9.31,114,118,170,176,slight,on_landing,flat,middle,yes,fail,0.43,0.64,CHECK,,12.67,18.90,12.24,18.26
+episode_000024,success,9.31,87,91,142,148,none,none,flat,middle,yes,success,0.43,0.64,CHECK,,9.77,15.90,9.34,15.25
+episode_000025,fail,9.31,89,95,129,131,clear,while_falling,flat,near_wall,yes,fail,0.64,0.21,CHECK,"it is slipping, not release (green box)",10.20,14.07,9.56,13.86
+episode_000026,fail,9.31,84,89,128,131,clear,while_falling,flat,near_wall,yes,fail,0.54,0.32,CHECK,(green box),9.56,14.07,9.02,13.75
+episode_000027,success,9.31,102,,144,149,,,,,,success,,0.54,,,,16.00,10.96,15.47
+episode_000029,fail,9.31,78,,116,119,,,,,,fail,,0.32,,,,12.78,8.38,12.46
+episode_000030,success,9.31,82,,122,126,,,,,,success,,0.43,,,,13.53,8.81,13.10
+episode_000031,success,9.31,79,,122,126,,,,,,success,,0.43,,,,13.53,8.49,13.10
+episode_000033,success,9.31,71,,111,114,,,,,,success,,0.32,,,,12.24,7.63,11.92
+episode_000034,fail,9.43,77,,120,122,,,,,,fail,,0.21,,,,12.94,8.17,12.73
+episode_000035,fail,9.43,78,,121,124,,,,,,fail,,0.32,,,,13.15,8.27,12.83
+episode_000036,success,9.43,74,,111,115,,,,,,success,,0.42,,,,12.20,7.85,11.77
+episode_000037,fail,9.43,83,,122,125,,,,,,fail,,0.32,,,,13.26,8.80,12.94
+episode_000038,fail,9.43,82,,125,129,,,,,,fail,,0.42,,,,13.68,8.70,13.26
+episode_000040,fail,9.43,78,,119,122,,,,,,fail,,0.32,,,,12.94,8.27,12.62
+episode_000041,fail,9.43,80,,115,119,,,,,,fail,,0.42,,,,12.62,8.48,12.20
+episode_000042,fail,9.43,76,,117,120,,,,,,fail,,0.32,,,,12.73,8.06,12.41
+episode_000045,fail,9.43,80,,120,123,,,,,,fail,,0.32,,,,13.04,8.48,12.73
+episode_000046,fail,9.43,72,,115,119,,,,,,fail,,0.42,,,,12.62,7.64,12.20
+episode_000047,fail,9.43,114,,156,160,,,,,,fail,,0.42,,,,16.97,12.09,16.54
+episode_000048,success,9.43,95,,133,137,,,,,,success,,0.42,,,,14.53,10.07,14.10
+episode_000049,success,9.43,78,,120,124,,,,,,success,,0.42,,,,13.15,8.27,12.73
+episode_000050,fail,9.43,67,,112,117,,,,,,fail,,0.53,,,,12.41,7.10,11.88
+episode_000051,fail,9.43,96,,141,135,,,,,,fail,,0.64,,,,14.32,10.18,14.95
+episode_000052,success,9.43,148,,196,198,,,,,,success,,0.21,,,,21.00,15.69,20.78
+episode_000053,fail,9.37,88,,132,134,,,,,,fail,,0.21,,,,14.30,9.39,14.09
+episode_000055,fail,9.37,110,,192,196,,,,,,fail,,0.43,,,,20.92,11.74,20.49
