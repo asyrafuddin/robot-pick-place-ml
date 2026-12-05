@@ -2,6 +2,8 @@
 
 **In one line:** 6 behaviour types, 4 for the real robot and 2 for simulation, each named from the joint data and checked against the video notes.
 
+> **Status:** the 4 real clusters (0–3) are final; they are checked against P1's and P4's notes on all 48 real episodes. The 2 sim clusters (4–5) are **provisional**: they are in the model so `predict.py` works on sim files, but their names will be checked once the sim video notes are finished.
+
 ## What P4 hands over
 
 | File | What it is |
