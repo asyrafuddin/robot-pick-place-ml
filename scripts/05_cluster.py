@@ -38,7 +38,8 @@ def load_notes() -> pd.DataFrame:
     real = p1[["episode", "After release", "Fail reason", "Release height", "Landing spot"]].merge(
         p4[["episode", "Lowering amount", "Pre-grip issue", "Bottle orientation / tilt",
             "Tray nudged", "Arm/hand jitter"]], on="episode", how="left")
-    sim = sim[["episode", "Tilt / rotation", "When", "Final pose", "Position in box"]]
+    sim = sim[["episode", "Tilt / rotation", "When", "Final pose", "Position in box"]].merge(
+        pd.read_csv(OUTPUT_DIR / "p4_sim_scene.csv")[["episode", "Scene"]], on="episode", how="left")
     return pd.concat([real, sim], ignore_index=True)
 
 
@@ -67,7 +68,7 @@ def main():
     data["num"] = data["episode"].str[-6:].astype(int)
     note_cols = {"real": ["After release", "Fail reason", "Release height", "Lowering amount",
                           "Tray nudged", "Arm/hand jitter"],
-                 "sim": ["Tilt / rotation", "When", "Final pose", "Position in box"]}
+                 "sim": ["Scene", "Tilt / rotation", "When", "Final pose", "Position in box"]}
     for src in ("real", "sim"):
         d = data[sources == src]
         z = (d[cols] - d[cols].mean()) / d[cols].std()
