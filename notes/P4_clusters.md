@@ -39,6 +39,22 @@
   - For sim, k=3 or more adds clusters that hold a single episode (sim 14), so k=2.
 - **All 17 features.** Dropping the order-linked features did not remove the order effect in sim (see below), and it removed the only structure there.
 
+## Stability check
+
+`python scripts/08_cluster_stability.py` makes 5 realistic copies of each episode with each of P2's augmentation methods, recomputes the features, and assigns the copies with the saved model (no refitting). Share of copies that keep their original cluster:
+
+| | crop | noise | scale | stretch |
+|---|---|---|---|---|
+| real | 100% | 100% | 100% | 94% |
+| sim | 100% | 100% | 100% | 96% |
+
+- Every cluster keeps at least 97% of its copies, and no episode changes cluster in more than half of its copies.
+- **Stretch** (recordings made 10% slower or faster) is the only method that moves any episodes, mostly in clusters 0 and 2. That fits, because those clusters differ partly in how long the bottle is held.
+- **What this shows:** a slightly different recording of the same motion lands in the same cluster.
+- **What it does not show:** that refitting on a different set of episodes would find the same groups. Noise and scaling are deliberately small (P2's settings), so passing them is expected.
+
+Full table: `outputs/cluster_stability.csv`.
+
 ## Caveats
 
 - **The clusters overlap.** A silhouette score of about 0.16 means the behaviours blend into each other; they are not cleanly separate groups. The names describe each cluster's average episode, not every member.
