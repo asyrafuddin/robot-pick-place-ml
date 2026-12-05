@@ -1,0 +1,92 @@
+episode,label,cluster,cluster_name
+real_episode_000001,0,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000002,1,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000003,0,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000004,0,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000005,0,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000006,0,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000007,0,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000008,0,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000009,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000010,0,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000011,0,2,"Short hold, arm dips into release: mixed results"
+real_episode_000012,0,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000013,0,2,"Short hold, arm dips into release: mixed results"
+real_episode_000014,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000015,0,2,"Short hold, arm dips into release: mixed results"
+real_episode_000016,1,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000017,1,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000018,0,2,"Short hold, arm dips into release: mixed results"
+real_episode_000019,0,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000020,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000021,0,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000022,1,3,Wrist twists at release: bumps the tray
+real_episode_000023,1,2,"Short hold, arm dips into release: mixed results"
+real_episode_000024,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000025,0,2,"Short hold, arm dips into release: mixed results"
+real_episode_000026,1,2,"Short hold, arm dips into release: mixed results"
+real_episode_000027,1,2,"Short hold, arm dips into release: mixed results"
+real_episode_000028,0,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000029,1,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000030,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000031,1,2,"Short hold, arm dips into release: mixed results"
+real_episode_000032,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000033,1,2,"Short hold, arm dips into release: mixed results"
+real_episode_000034,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000035,0,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000036,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000037,1,3,Wrist twists at release: bumps the tray
+real_episode_000038,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000039,1,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000040,1,2,"Short hold, arm dips into release: mixed results"
+real_episode_000041,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000042,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000043,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000044,0,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000045,0,3,Wrist twists at release: bumps the tray
+real_episode_000046,1,0,"Long hold, slow pull-away: bottle often tips"
+real_episode_000047,1,1,Slows down and lifts wrist before release: wobbles but stands
+real_episode_000048,0,0,"Long hold, slow pull-away: bottle often tips"
+sim_episode_000003,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000004,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000006,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000007,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000009,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000011,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000012,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000013,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000014,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000015,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000016,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000017,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000018,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000019,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000021,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000022,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000023,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000024,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000025,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000026,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000027,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000029,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000030,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000031,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000033,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000034,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000035,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000036,1,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000037,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000038,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000040,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000041,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000042,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000045,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000046,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000047,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000048,1,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000049,1,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000050,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000051,0,5,Sim: gentle pull-away after release: about half succeed
+sim_episode_000052,1,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000053,0,4,Sim: fast pull-away after release: mostly tips
+sim_episode_000055,0,5,Sim: gentle pull-away after release: about half succeed
