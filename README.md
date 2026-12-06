@@ -2,24 +2,24 @@
 
 2026 Fall MMT3007 Machine Learning, IC-PBL project (Hanyang University ERICA × Aei Robot).
 
-The Alice M1 humanoid robot picks up a bottle and tries to place it upright in a yellow box. Using **only the robot's joint logs (CSV)**, not the videos, we:
+The Alice M1 humanoid robot picks up an object and places it in a box: a bottle that must stay upright (real robot), or a cube or green object that must not tilt or rotate when let go (simulation). Using **only the robot's joint logs (CSV)**, not the videos, we:
 
 1. **Preprocess** each recording into a fixed set of features.
-2. **Classify** each episode as success (bottle upright) or fail (bottle tips over).
+2. **Classify** each episode as success or fail.
 3. **Cluster** the episodes into types, each with a human-readable name backed by video evidence.
 4. **Score** each episode from 0 to 100 with a formula we can justify.
 
-All four come together in one program, `predict.py`, which runs on a folder of new, unlabelled CSV files.
+All four come together in one program, `predict.py`, which runs on a folder of new, unlabelled CSV files from **either** environment.
 
 ## Team
 
 | Role | Member | Owns |
 |---|---|---|
 | P1 Data and features | 이크완 | `src/load.py`, `src/features.py`, `scripts/01_explore.py`, `scripts/02_make_features.py` |
-| P2 Augmentation and robustness | 무하마드 하이칼 | `src/augment.py`, `src/phases_hmm.py`, `scripts/03_augment_check.py` |
-| P3 Classification | 누르소피아빈티바하누딘  | `src/classify.py`, `scripts/04_classify.py` |
-| P4 Clustering | 하킴 와피크 | `src/cluster.py`, `scripts/05_cluster.py` |
-| P5 Score and pipeline (leader) | 아시라푸딘 파딜 | `predict.py`, `src/score.py`, `README.md`, `requirements.txt` |
+| P2 Augmentation and robustness | 무하마드 하이칼 | `src/augment.py`, `src/phases_hmm.py`, `scripts/03_augment_check.py`, `scripts/04_augment_experiment.py`, `scripts/07_order_check.py` |
+| P3 Classification | 누르소피아빈티바하누딘 | `src/classify.py`, `scripts/04_classify.py` |
+| P4 Clustering | 하킴 와피크 | `src/cluster.py`, `scripts/05_cluster.py`, `scripts/08_cluster_stability.py` |
+| P5 Score and pipeline (leader) | 아시라푸딘 파딜 | `predict.py`, `src/score.py`, `scripts/06_score_check.py`, `README.md`, `requirements.txt` |
 
 ## Quick start: run the demo program
 
@@ -27,8 +27,10 @@ All four come together in one program, `predict.py`, which runs on a folder of n
 python predict.py <folder_with_csv_files>
 ```
 
-- Reads every `.csv` in the folder **and its subfolders**.
+- Reads every `.csv` in the folder **and its subfolders**, in the real or the simulation column format.
+- Detects for each file whether it is real or simulation from its frame rate (real 30 fps, simulation about 9.3 fps).
 - A file that cannot be read is skipped with a warning; the other files still run.
+- Stops with a clear message if a saved model file is missing, naming the command that creates it.
 - Writes `outputs/predictions.csv` (change it with `--out other.csv`):
 
 | Column | Meaning |
@@ -36,19 +38,19 @@ python predict.py <folder_with_csv_files>
 | `episode` | File name without `.csv` |
 | `pred_label` | 1 = success, 0 = fail |
 | `p_success` | Model's probability of success (0 to 1) |
-| `cluster` | Cluster number |
+| `cluster` | Cluster number (real 0–3, simulation 4–5) |
 | `cluster_name` | Human-readable name of the cluster |
 | `score` | Quality score, 0 to 100 |
 
 Example:
 
 ```bash
-python predict.py ../26_2_machinelearning_1st_data/fail
+python predict.py ../26_2_machinelearning_2nd_data/data
 ```
 
 ## Setup
 
-Requires Python 3.10 or newer.
+Requires **Python 3.12 or newer** (needed by the pinned numpy and scipy).
 
 **1. Get the code**
 
@@ -67,7 +69,7 @@ cd robot-pick-place-ml
 └── robot-pick-place-ml/               this repo
 ```
 
-**3. Create a virtual environment and install the packages**
+**3. Create a virtual environment and install the exact package versions**
 
 ```bash
 python3 -m venv .venv
@@ -75,54 +77,64 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+The versions are pinned because the saved models (`.joblib`) may not load under a different scikit-learn version.
+
 **4. Check that it works**
 
 ```bash
 python scripts/02_make_features.py
 ```
 
-It should print `saved features.csv: 48 episodes x 36 features` and a table of the top features.
+It should print `saved features.csv: 91 episodes (48 real, 43 sim) x 17 features`.
 
 | Problem | Fix |
 |---|---|
 | `No CSVs found` | The data folder is inside the repo, renamed, or double-nested after unzipping. Move it next to the repo |
 | `No module named pandas` | Run `source .venv/bin/activate` first |
+| `pip` cannot find a version | Your Python is older than 3.12. Install a newer Python and create the `.venv` again |
 
 ## Data
 
-Two datasets, collected in different environments. **Demo-day test data is a random mix of both, and we are not told which is which**, so the program must handle both.
+Two datasets, collected in different environments. **Demo-day test data is a mix of both, all in the simulation column format, and we are not told which is which**, so the program must handle both.
 
 | | 1st dataset: real robot | 2nd dataset: simulation |
 |---|---|---|
 | Episodes | 48 (27 success, 21 fail) | 43 (17 success, 26 fail) |
+| Object | Bottle, must stay upright | Red cube (episodes 3–24) or green object (25–55), must not tilt or rotate |
+| Active hand | Left | Right |
 | Rows per second | 30 | about 9.3 |
 | Measured-joint columns | `state.<joint>` | `observation.state.<joint>` |
 | Finger columns | `l_hand_index`, `l_hand_thumb_y`, ... | `left_index`, `left_thumb`, `left_thumb_aux`, ... |
 | Episode names | `episode_000001` to `000048` | `episode_000003` to `000055` (overlap with the real names) |
 
-> **Status:** the code currently supports the **real-robot format only**. Support for the simulation format is in progress (P1).
-
 Notes:
 
+- `src/load.py` reads both formats and sets each episode's environment (`ep.source`), active hand and frame rate. Inside the code an episode is called `real_episode_...` or `sim_episode_...`, because the names overlap.
 - `action.*` columns are **commanded** joint positions; `state.*` columns are **measured** positions.
-- The **left arm** does the task. The right arm barely moves.
-- In the real data, row N of a CSV is frame N of the matching video. Videos are for checking and naming clusters only, never model input.
+- Videos are for checking labels and naming clusters only, never model input.
 - `episode_index`, `frame_index`, `index` and `task_index` are IDs. **Never use them as features.**
 - Episodes 1–13 of the real data are mostly fails and later ones mostly successes. Some features follow this recording order rather than real quality; see `notes/P1_findings_for_team.md`.
+- Many features separate success and fail in **opposite directions** in real and simulation, so the clusters and the score treat each environment separately; see `notes/P1_findings_real_vs_sim.md`.
 
 ## Training pipeline
 
-Run from the repo folder, in this order:
+Run from the repo folder. The steps in **bold** create the files `predict.py` needs.
 
-| Step | Command | Output |
-|---|---|---|
-| 1. Explore | `python scripts/01_explore.py` | Plots in `outputs/figures/` |
-| 2. Features | `python scripts/02_make_features.py` | `outputs/features.csv`, `outputs/folds.csv`, `outputs/order_check.csv` |
-| 3. Augmentation check | `python scripts/03_augment_check.py` | _in progress (P2)_ |
-| 4. Classification | `python scripts/04_classify.py` | `outputs/model.joblib` _(in progress, P3)_ |
-| 5. Clustering | `python scripts/05_cluster.py` | `outputs/cluster_model.joblib` _(in progress, P4)_ |
+| Step | Owner | Command | Output |
+|---|---|---|---|
+| 1. Explore | P1 | `python scripts/01_explore.py` | Plots in `outputs/figures/` |
+| **2. Features** | P1 | `python scripts/02_make_features.py` | `outputs/features.csv`, `folds.csv`, `effect_sizes.csv`, `order_check.csv` |
+| 3. Augmentation check | P2 | `python scripts/03_augment_check.py` | `outputs/figures/augment_methods.png` |
+| 4a. Augmentation experiment | P2 | `python scripts/04_augment_experiment.py` | `outputs/augment_experiment.csv` |
+| 4b. Recording-order check | P2 | `python scripts/07_order_check.py` | `outputs/order_split.csv` |
+| 4c. HMM phases | P2 | `python -m src.phases_hmm` | `outputs/hmm_phases.csv` |
+| **5. Classification** | P3 | `python scripts/04_classify.py` | `outputs/model.joblib`, `p_success.csv`, `top_features.csv` |
+| **6. Clustering** | P4 | `python scripts/05_cluster.py` | `outputs/cluster_model.joblib`, `clusters.csv` |
+| 6b. Cluster stability | P4 | `python scripts/08_cluster_stability.py` | `outputs/cluster_stability.csv` |
+| **7. Score** | P5 | `python src/score.py` | `outputs/score_params.json` |
+| 7b. Score check | P5 | `python scripts/06_score_check.py` | `outputs/score_check.csv`, `figures/score_by_label.png` |
 
-`predict.py` loads the saved model files, so steps 2, 4 and 5 must have been run first.
+The script numbers follow the order they were written in, not the order above. Use the table.
 
 ## Project structure
 
@@ -130,13 +142,14 @@ Run from the repo folder, in this order:
 predict.py                 demo program: folder of CSVs → outputs/predictions.csv
 src/
   config.py                paths, joint lists, SEED = 42, number of folds
-  load.py                  read CSVs into Episode objects (labelled and unlabelled)
-  features.py              grasp/release detection and the 36 per-episode features
+  load.py                  read real and simulation CSVs into Episode objects
+  features.py              grasp/release detection and the per-episode features
   augment.py               realistic extra training copies (noise, stretch, crop, scale)
-  classify.py              success/fail models and cross-validation     (in progress)
-  cluster.py               clustering and cluster names                 (in progress)
-  score.py                 0–100 quality score                          (in progress)
-scripts/                   numbered steps of the training pipeline
+  phases_hmm.py            task phases with a Hidden Markov Model (check on features.py)
+  classify.py              success/fail model and cross-validation
+  cluster.py               clustering per environment and cluster names
+  score.py                 0–100 quality score per environment
+scripts/                   training pipeline steps (see the table above)
 notes/                     findings shared with the team
 outputs/                   features, folds, saved models, predictions, figures
 ```
@@ -145,12 +158,12 @@ outputs/                   features, folds, saved models, predictions, figures
 
 | Part | Status |
 |---|---|
-| Features (P1) | ✅ Done for real data · ⬜ simulation format |
-| Augmentation (P2) | ✅ 4 methods · ⬜ training-set helper, experiments |
-| Classification (P3) | ⬜ |
-| Clustering (P4) | ⬜ |
-| `predict.py` (P5) | ✅ Reads folders, computes features · ⬜ model, cluster, score |
-| Score (P5) | ⬜ waiting for P3's top features |
+| Features (P1) | ✅ Real and simulation formats, 91 episodes · ✅ Video notes for both · ⬜ Re-check 7 simulation labels |
+| Augmentation (P2) | ✅ 4 methods, experiment, recording-order check, HMM phases |
+| Classification (P3) | ✅ First model (real data) · ⬜ Retrain on 91 episodes with the new features |
+| Clustering (P4) | ✅ Real k = 4, simulation k = 2, named with video evidence, stability checked |
+| Score (P5) | ✅ Per-environment formula (`notes/P5_score.md`) · ⬜ Final numbers after P3's retrain |
+| `predict.py` (P5) | ✅ All parts connected, tested on a mixed real + simulation folder |
 
 ## How we work
 
