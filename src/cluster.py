@@ -35,7 +35,7 @@ NAMES = {
     1: "Slows down and lifts wrist before release: wobbles but stands",  # 76% success
     2: "Short hold, arm dips into release: mixed results",              # 55% success
     3: "Wrist twists at release: bumps the tray",                       # 3 episodes, 67%
-    4: "Sim: wide arm swing, fast pull-away: mostly fails",              # 18% success
+    4: "Sim: wide arm swing, fast pull-away: cube tilts while falling, mostly fails",  # 18% success
     5: "Sim: compact arm motion, gentle pull-away: about half succeed",  # 54% success
 }
 

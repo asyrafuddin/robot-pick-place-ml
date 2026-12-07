@@ -2,7 +2,7 @@
 
 **In one line:** 6 behaviour types, 4 for the real robot and 2 for simulation, each named from the joint data and checked against the video notes.
 
-> **Status:** the 4 real clusters (0–3) are checked against P1's and P4's notes on all 48 real episodes. The 2 sim clusters (4–5) are checked against P1's sim notes (episodes 3–26) and the last frames of all 43 sim videos (`outputs/p4_sim_scene.csv`). Sim episodes 27–55 have no full video notes yet.
+> **Status:** the 4 real clusters (0–3) are checked against P1's and P4's notes on all 48 real episodes. The 2 sim clusters (4–5) are checked against P1's sim notes on all 43 sim episodes (`outputs/P1_Sim_Video_Notes.csv`) and P4's scene check from the last frames (`outputs/p4_sim_scene.csv`).
 
 ## What P4 hands over
 
@@ -22,8 +22,8 @@
 | 1 | Slows down and lifts wrist before release: wobbles but stands | 17 real | 76% | Wrist pitches up and the arm slows down just before letting go; hand opens more slowly | 10 of 17 wobble then stand. No tilt-in-hand notes |
 | 2 | Short hold, arm dips into release: mixed results | 11 real | 55% | Short hold; shoulder and wrist pitch down before release; shoulder swings sideways | Both "high release" episodes are here (incl. ep. 18, the only height fail). 6 of 11 lowered "a lot" |
 | 3 | Wrist twists at release: bumps the tray | 3 real (22, 37, 45) | 67% | Very large wrist yaw/roll before and at release (z-score > +2) | 2 of 3 nudged the tray; the fail hit the rim |
-| 4 | Sim: wide arm swing, fast pull-away: mostly fails | 17 sim | 18% | Bigger shoulder and wrist-yaw motion before release; arm pulls away fast after it | 16 of 17 are green-cube scene. Sim notes on 3 of 17: clear tilt while falling |
-| 5 | Sim: compact arm motion, gentle pull-away: about half succeed | 26 sim | 54% | Smaller, slower motion around release | 17 red-cube scene + 9 green-cube scene. Sim notes on 17 of 26: all land flat; 10 tilt slightly or clearly while falling |
+| 4 | Sim: wide arm swing, fast pull-away: cube tilts while falling, mostly fails | 17 sim | 18% | Bigger shoulder and wrist-yaw motion before release; arm pulls away fast after it | 16 of 17 are green-cube scene. 16 of 17 tilt while falling (13 clearly); 12 of 17 noted "tilted since the grasp is not strong". All land flat |
+| 5 | Sim: compact arm motion, gentle pull-away: about half succeed | 26 sim | 54% | Smaller, slower motion around release | 17 red-cube scene + 9 green-cube scene. 14 of 26 tilt (7 clearly), 10 drop clean; 3 "grasp not strong" notes. All land flat |
 
 ### The two sim scenes
 
@@ -34,7 +34,7 @@ The last frame of every sim video shows that the 2nd dataset has **two scenes**:
 | Red cube into the box (green cube on the table) | 3–24 (18 episodes) | 50% |
 | Green cube into the box (red ball on the table) | 25–55 (25 episodes) | 32% |
 
-This is the "green box" in P1's notes for episodes 25 and 26, and it explains why the sim clusters follow episode number. The clusters are **not just the scene**, though. Within the green-cube scene, the compact motion of cluster 5 succeeds 5 of 9 times (56%), while the wide swing of cluster 4 succeeds 3 of 16 times (19%). So the names describe the motion, and the scene is listed as context.
+This is the "green box" in P1's notes for episodes 25 and 26, and it explains why the sim clusters follow episode number. The clusters are **not just the scene**, though. Within the green-cube scene, the compact motion of cluster 5 succeeds 5 of 9 times (56%), while the wide swing of cluster 4 succeeds 3 of 16 times (19%). The full video notes show the same split: in the green-cube scene, 15 of 16 cluster-4 episodes tilt while falling (12 with a "grasp not strong" note), against 4 of 9 in cluster 5. Tilt goes with failing: 7 of 30 tilted episodes succeed (23%), against 10 of 13 clean drops (77%). So the names describe the motion and what the videos show, and the scene is listed as context.
 
 ## Design choices
 
@@ -72,7 +72,7 @@ Full table: `outputs/cluster_stability.csv`.
 - **The sim clusters partly reflect the scene.** Cluster 4 is 16 of 17 green-cube episodes, which is why it correlates with episode number (+0.56). The green-cube scene seems to need a wider arm motion. If the demo's sim files come from a third scene, these two clusters may not describe them well.
 - **Real cluster 0 leans early** (correlation with episode number −0.43): it holds most of episodes 1–10, which are mostly fails. Its joint-data profile and the tilt-in-hand notes support the name, but recording order is part of it too.
 - **Cluster 3 has only 3 episodes.** It is the clearest group in the data, but a sample of 3 is too small for its success rate to mean much.
-- **Sim video notes are incomplete.** Episodes 27–55 were only checked from their last frames (scene and where the object ended up), not watched in full.
+- **Two sim notes are unsure.** P1 could not confirm the label of episode 38 (lands on its edge) or 55 (camera does not show the landing). Both are in cluster 5 and stay labelled fail.
 
 ## How `predict.py` uses it
 
