@@ -32,7 +32,7 @@ def load_notes() -> pd.DataFrame:
     """All video notes keyed by the features.csv episode id (real_/sim_ prefix)."""
     p1 = pd.read_csv(OUTPUT_DIR / "p1_video_notes.csv")
     p1["episode"] = "real_" + p1["Episode"]
-    sim = pd.read_csv(OUTPUT_DIR / "P1_Sim_Video_Notes.csv")
+    sim = pd.read_csv(OUTPUT_DIR / "p1_sim_video_notes.csv")
     sim["episode"] = "sim_" + sim["Episode"]
     p4 = pd.read_csv(OUTPUT_DIR / "p4_episode_notes.csv")
     real = p1[["episode", "After release", "Fail reason", "Release height", "Landing spot"]].merge(
