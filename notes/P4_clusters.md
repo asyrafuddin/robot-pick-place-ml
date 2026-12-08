@@ -2,7 +2,7 @@
 
 **In one line:** 6 behaviour types, 4 for the real robot and 2 for simulation, each named from the joint data and checked against the video notes.
 
-> **Status:** the 4 real clusters (0–3) are checked against P1's and P4's notes on all 48 real episodes. The 2 sim clusters (4–5) are checked against P1's sim notes on all 43 sim episodes (`outputs/P1_Sim_Video_Notes.csv`) and P4's scene check from the last frames (`outputs/p4_sim_scene.csv`).
+> **Status:** the 4 real clusters (0–3) are checked against P1's and P4's notes on all 48 real episodes. The 2 sim clusters (4–5) are checked against P1's sim notes on all 43 sim episodes (`outputs/p1_sim_video_notes.csv`) and P4's scene check from the last frames (`outputs/p4_sim_scene.csv`).
 
 ## What P4 hands over
 
