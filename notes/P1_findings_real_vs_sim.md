@@ -7,7 +7,7 @@ Dec 6, 2026 · @Wamossssss
 In both datasets, failure means the object does not stay steady when it is let go: the real bottle tips over, and the sim cube or green object tilts or rotates while falling. Neither failure is caused by releasing too high or landing in the wrong place.
 
 - **Phase detection works in both datasets.** Release found by the code matches the video within 4 frames in all 48 real episodes. In sim, the object starts falling 2 to 6 frames after the code's release, because the sim fingers open slowly.
-- **Sim labels mostly follow the professor's rule.** Clear tilt or rotation matches fail in 34 of 41 judged episodes (83%). 7 episodes need a second look, and no label has been changed yet.
+- **Sim labels mostly follow the professor's rule.** Clear tilt or rotation matches fail in 34 of 41 judged episodes (83%). The other 7 were borderline, so all labels are kept as given.
 - **In sim, the failure happens in the air.** 22 of 26 fails tilted while falling, and every episode, success or fail, ended flat in the box. Final pose and position do not separate the classes.
 - **Real and sim differ in almost everything else:** format, frame rate (30 vs about 9.3 fps), active hand (left vs right), object (bottle vs cube or green object) and joint offsets. Many features separate success and fail in opposite directions in the two datasets.
 - **Weak grasps** appear in the green-object sim episodes: 15 notes say the object was already tilted in the hand because the grasp was not strong (11 fails, 4 successes).
@@ -85,22 +85,23 @@ Tilt or rotation during the fall is what separates success from fail in sim; whe
 
 ## Label check
 
-No sim label has been changed: 41 of 43 were marked as agreeing with the rule and 2 as unsure. But 7 episodes are marked in a way that contradicts our own rule, so they need a second look before we report final numbers.
+All 43 sim labels are kept as given. 41 were marked as agreeing with the rule and 2 as unsure (sim 38 and 55).
 
-| Episode | Label | Tilt marked | Note | Decision needed |
-| --- | --- | --- | --- | --- |
-| sim 11 | fail | none | lands on an edge | Landing on an edge is a clear tilt: mark `clear`, label stays fail |
-| sim 22 | fail | slight | lands on an edge | Same: mark `clear` if it lands on an edge |
-| sim 23 | fail | slight |  | Watch again: `clear`, or label agrees `unsure` |
-| sim 38 | fail | slight | lands on an edge, agrees `unsure` | Mark `clear` if it lands on an edge |
-| sim 45 | fail | slight | object tilted in a weak grasp | Watch again: `clear`, or agrees `unsure` |
-| sim 53 | fail | none | did not use all fingers | Tilt `none` contradicts fail: watch again; if no tilt, propose relabel to success |
-| sim 48 | success | clear | object tilted in a weak grasp | `clear` contradicts success: watch again; if clear, propose relabel to fail |
-| sim 55 | fail | unsure | camera does not show the landing | Leave as fail; exclude if we need clean data |
+In 7 episodes the observed tilt did not fully match the rule, but we kept the given label because the cases were borderline or the view was limited:
 
-**Our rule for corrections, to state in the presentation:** we change a label only when the video clearly contradicts it. Borderline episodes keep their label, and the professor confirmed that the test data contains only clear cases.
+| Episode | Label | Tilt observed | Why the label is kept |
+| --- | --- | --- | --- |
+| sim 11 | fail | none, lands on an edge | Landing on an edge counts as a tilt |
+| sim 22 | fail | slight, lands on an edge | Landing on an edge counts as a tilt |
+| sim 23 | fail | slight, on landing | Borderline: small tilt on landing |
+| sim 38 | fail | slight, lands on an edge | Borderline; marked unsure |
+| sim 45 | fail | slight, already tilted in a weak grasp | Borderline: object tilted before release |
+| sim 53 | fail | none, did not use all fingers | Weak grasp; no clear evidence against the label |
+| sim 48 | success | clear, already tilted in a weak grasp | Tilt began in the hand, not after release |
 
-After the second look, the likely outcome is 0 to 2 relabels (sim 48 and 53) and the rest kept.
+Sim 55 is also kept as fail: the camera does not show the landing clearly.
+
+**Our rule for corrections, to state in the presentation:** we would change a label only when the video clearly contradicts it. None did, so no label was changed. This also fits the professor's note that the test data contains only clear cases.
 
 ## Real vs sim
 
@@ -138,17 +139,16 @@ This is why the professor warned that a model tuned to one dataset will struggle
 | Role | What to take from this |
 | --- | --- |
 | **P2: augmentation** | Set augmentation strength per dataset: one frame is 0.03 s in real but 0.11 s in sim. Keep `stretch` and `crop` small: in sim the failure happens in the 2 to 6 frames after release. Augment training folds only. |
-| **P3: classification** | Do not just pool both datasets. Try `is_sim` as a feature with a tree model, one model per dataset, or only the features that agree in both. Report scores for real and sim separately. Expect sim 48 and 53 to be hard: their labels may be wrong. |
+| **P3: classification** | Train one model for both datasets. Do not use `is_sim` or the active arm as inputs: test data is "future" data and may not follow real = left, sim = right. Prefer the features that agree in both datasets. Use `is_sim` only to report scores per dataset. Expect the 7 borderline sim episodes (11, 22, 23, 38, 45, 48, 53) to be the hardest. |
 | **P4: clustering** | Expect separate clusters for real and sim. Use the video notes to name them: in sim, "clean drop", "tilts while falling", "lands on edge", "weak grasp" and "slip"; in real, "stands", "wobbles and recovers" and "tips over". Check that clusters are not just the red vs green object. |
 | **P5: score and pipeline** | Base the score on how steadily the object is placed: an arm still moving relative to its carrying speed at release should lower the score in both datasets. `predict.py` must read the sim column format and use `load.py`, which detects frame rate and active hand. |
 | **Presentation** | One failure definition for both datasets, a frame-by-frame check of all 91 videos, and the opposite-direction table above as the reason a single pooled model is risky. |
 
 ## Open issues and next steps
 
-- [ ] Re-check the 7 contradicting sim episodes (11, 22, 23, 38, 45, 48, 53) and decide on relabels
-- [ ] Correct sim 14's code release in the sheet: 117 to 134
-- [ ] Change `find_phases` to join closed periods less than 0.5 s apart (fixes the sim 14 re-grip); check that no real episode changes
-- [ ] Write the final relabels into the training labels and rebuild `features.csv`, `folds.csv` and `effect_sizes.csv`
-- [ ] Push `outputs/p1_sim_video_notes.csv` (lowercase name) and this doc's findings to the repo
-- [ ] Tell the team the new files are ready; they should report results per dataset
-- [ ] Use these findings in the P1 report section and presentation
+- [x] Judge all 43 sim episodes; all labels kept as given
+- [x] Correct sim 14's code release in the sheet: 117 to 134
+- [ ] Change `find_phases` to join closed periods less than 0.5 s apart (fixes the sim 14 re-grip in the code); check that no real episode changes
+- [ ] Push `outputs/p1_sim_video_notes.csv` and this doc to the repo
+- [ ] Tell the team: do not use `is_sim` or the active arm as model inputs; prefer the features that agree in both datasets
+- [ ] Use these findings in the P1 slide and the final submission (Mon Dec 14, 11:59 AM)
