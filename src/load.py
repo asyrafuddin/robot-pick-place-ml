@@ -8,8 +8,9 @@ Demo-day test files all use the SIM format (professor's announcement), even the 
 Whatever the format, every Episode comes out the same way:
   - ep.state / ep.action : one column per joint, with the prefix removed and
                            fingers renamed to one naming (l_hand_index, r_hand_ring, ...)
-  - ep.fps               : frames per second, worked out from the timestamps
-                           (real = 30, sim = about 9.3; never assume)
+  - ep.fps               : frames per second. Real recordings (30 fps) are RESAMPLED to
+                           TARGET_FPS = 9.37 so real and sim have the same time step;
+                           sim (about 9.3 fps) is kept as it is
   - ep.active_side       : "l" or "r" -- the hand that does the task
                            (whichever hand closes; left in real, right in sim)
   - ep.source            : "real" or "sim"
@@ -49,6 +50,8 @@ FINGER_NAMES = {
 FINGERS = {"l": ["l_hand_index", "l_hand_middle", "l_hand_ring", "l_hand_pinky"],
            "r": ["r_hand_index", "r_hand_middle", "r_hand_ring", "r_hand_pinky"]}
 SIM_FPS_BELOW = 20   # a file recorded at fewer than 20 frames per second is sim
+TARGET_FPS = 9.37    # common frame rate: the sim rate. Faster recordings are resampled to it
+RESAMPLE_ABOVE = 15  # only files recorded faster than this (real, 30 fps) are resampled
 
 # one fixed column order for both datasets (the files list joints in different orders)
 ARM = ["sh_p", "sh_r", "sh_y", "el_p", "wr_y", "wr_p", "wr_r"]
@@ -89,6 +92,20 @@ def _joint_table(df: pd.DataFrame, prefixes: list[str]) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def _resample(time: pd.Series, state: pd.DataFrame, action: pd.DataFrame, fps: float):
+    """Resample one episode onto an even time grid at `fps` frames per second.
+
+    Each joint is linearly interpolated between the recorded rows, so the joint
+    curves keep their shape; only the number of rows per second changes.
+    Real: 30 rows/s -> 9.37 rows/s, so a 12 s episode goes from ~360 to ~113 rows.
+    """
+    t_old = time.to_numpy()
+    t_new = np.arange(0.0, t_old[-1] + 1e-9, 1.0 / fps)          # 0, 0.107, 0.213, ... seconds
+    new_state = pd.DataFrame({c: np.interp(t_new, t_old, state[c].to_numpy()) for c in state.columns})
+    new_action = pd.DataFrame({c: np.interp(t_new, t_old, action[c].to_numpy()) for c in action.columns})
+    return pd.Series(t_new, name="timestamp"), new_state, new_action
+
+
 def _active_side(action: pd.DataFrame) -> str:
     """The hand whose fingers close the most does the task."""
     closes = {side: action[f].mean(axis=1).max() for side, f in FINGERS.items()}
@@ -109,6 +126,9 @@ def load_episode(path: Path, label: int | None = None, source: str | None = None
     fps = 1.0 / float(np.median(np.diff(time))) if len(time) > 1 else 30.0
     if source is None:                                   # test data: tell from the recording
         source = "sim" if fps < SIM_FPS_BELOW else "real"
+    if fps > RESAMPLE_ABOVE:                             # real (30 fps) -> same rate as sim
+        time, state, action = _resample(time, state, action, TARGET_FPS)
+        fps = TARGET_FPS
     return Episode(name=Path(path).stem, label=label, time=time, state=state, action=action,
                    fps=fps, source=source, active_side=_active_side(action))
 
