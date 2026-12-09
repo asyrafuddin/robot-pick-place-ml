@@ -6,6 +6,9 @@ Usage (run from the repo folder):
 
 It reads every CSV in <folder> (and its subfolders) and writes one row per CSV:
     episode, pred_label, p_success, cluster, cluster_name, score
+A file that cannot be read still gets a row, with cluster_name "unreadable file" and
+pred_label, p_success and score left empty. If two files in different subfolders have
+the same name, their episode name includes the subfolder (e.g. "fail/episode_000001").
 
 How each column is made:
     1. load    : P1's load_episode reads real AND sim column formats and detects the
@@ -20,6 +23,7 @@ outputs/cluster_model.joblib (P4) and outputs/score_params.json (P5).
 """
 import argparse
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -51,21 +55,49 @@ def check_model_files() -> None:
         sys.exit("ERROR: missing model file(s):\n" + "\n".join(lines))
 
 
-def load_folder(folder: Path) -> list:
+def episode_names(paths: list, folder: Path) -> dict:
+    """The name each file gets in the episode column: its file name without .csv.
+
+    If two files in different subfolders have the same name (e.g. success/episode_1.csv
+    and fail/episode_1.csv), both get their subfolder too, so the rows can be told apart.
+    """
+    stems = [p.stem for p in paths]
+    return {p: (p.relative_to(folder).with_suffix("").as_posix() if stems.count(p.stem) > 1
+                else p.stem)
+            for p in paths}
+
+
+def load_folder(folder: Path) -> tuple[list, list]:
     """Load every CSV in the folder one by one.
 
+    Returns (episodes, unreadable): the episodes that loaded, and the names of the
+    files that could not be read.
     We do NOT use load_unlabelled() here: it stops at the first broken file.
-    On demo day one bad file must not stop the whole run, so we skip it with a warning.
+    On demo day one bad file must not stop the whole run, so we skip it with a warning,
+    and it still gets a row in predictions.csv marked "unreadable file".
     """
     paths = sorted(folder.rglob("*.csv"))          # rglob = also look in subfolders
-    episodes = []
+    names = episode_names(paths, folder)
+    episodes, unreadable = [], []
     for path in paths:
         try:
             # label unknown on demo day; source (real/sim) is detected from the frame rate
-            episodes.append(load_episode(path, label=None))
+            ep = load_episode(path, label=None)
+            episodes.append(replace(ep, name=names[path]))
         except Exception as err:                   # any problem with this one file
-            print(f"WARNING: skipped {path.name}: {err}")
-    return episodes
+            print(f"WARNING: could not read {names[path]}: {err}")
+            unreadable.append(names[path])
+    return episodes, unreadable
+
+
+def unreadable_rows(names: list) -> pd.DataFrame:
+    """One row per file that could not be read, so every CSV appears in the output.
+
+    No prediction is made for these files, so pred_label, p_success and score are left
+    empty instead of guessing, and cluster is -1.
+    """
+    return pd.DataFrame({"episode": names, "pred_label": pd.NA, "p_success": np.nan,
+                         "cluster": -1, "cluster_name": "unreadable file", "score": np.nan})
 
 
 def make_feature_table(episodes: list) -> pd.DataFrame:
@@ -122,12 +154,19 @@ def main():
     check_model_files()
 
     # 2. Load the episodes.
-    episodes = load_folder(folder)
-    if not episodes:
-        sys.exit(f"ERROR: no readable CSV files in {folder}")
+    episodes, unreadable = load_folder(folder)
+    if not episodes and not unreadable:
+        sys.exit(f"ERROR: no CSV files in {folder}")
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)   # create outputs/ if missing
+    if not episodes:                                # every file was broken
+        unreadable_rows(unreadable)[COLUMNS].to_csv(out, index=False)
+        sys.exit(f"ERROR: none of the {len(unreadable)} CSV files could be read; "
+                 f"saved {out} with them marked as unreadable")
     sources = [ep.source for ep in episodes]       # "real" or "sim", from the frame rate
     print(f"loaded {len(episodes)} episodes from {folder} "
-          f"({sources.count('real')} real, {sources.count('sim')} sim)")
+          f"({sources.count('real')} real, {sources.count('sim')} sim"
+          f"{f', {len(unreadable)} unreadable' if unreadable else ''})")
 
     # 3. Turn each episode into numbers (features).
     features = make_feature_table(episodes)
@@ -142,7 +181,7 @@ def main():
     # 6. P5's score: how well, 0-100 (uses the model's p_success + 3 motion features).
     score = compute_score(features, model_out["p_success"], sources, load_params())
 
-    # 7. Put the columns together and save.
+    # 7. Put the columns together, add a row for each unreadable file, and save.
     result = pd.DataFrame({
         "episode": features["episode"],
         "pred_label": model_out["pred_label"].astype(int),
@@ -151,10 +190,13 @@ def main():
         "cluster_name": cluster_out["cluster_name"],
         "score": np.asarray(score),
     })[COLUMNS]
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)   # create outputs/ if missing
+    if unreadable:
+        result = pd.concat([result, unreadable_rows(unreadable)[COLUMNS]], ignore_index=True)
+        result = result.sort_values("episode", ignore_index=True)   # back in file order
+    result["pred_label"] = result["pred_label"].astype("Int64")     # whole numbers, empty allowed
     result.to_csv(out, index=False)
-    print(f"saved {out}")
+    print(f"saved {out} ({len(result)} rows"
+          f"{f', {len(unreadable)} marked unreadable' if unreadable else ''})")
 
 
 if __name__ == "__main__":
