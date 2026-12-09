@@ -16,7 +16,7 @@ import pandas as pd
 
 from src.augment import add_noise, augment, crop, make_train_set, original_name, scale, stretch
 from src.config import FIGURE_DIR, OUTPUT_DIR, SEED
-from src.load import load_all
+from src.load import load_all, load_both
 
 JOINT = "l_el_p"                       # left elbow pitch
 EPISODE = "episode_000002"             # a success episode
@@ -58,13 +58,13 @@ def main():
 
 def fold_check(n_copies: int = 5):
     """Stage 3: for every fold, check that the training table has copies of training episodes only."""
-    episodes = load_all()
+    episodes = load_both()                          # folds.csv covers real AND sim
     folds = pd.read_csv(OUTPUT_DIR / "folds.csv").set_index("episode")["fold"]
     print(f"\nFold check with n_copies={n_copies}:")
     for k in sorted(folds.unique()):
         test_names = set(folds[folds == k].index)
-        train = [e for e in episodes if e.name not in test_names]
-        test = [e for e in episodes if e.name in test_names]
+        train = [e for e in episodes if e.uid not in test_names]
+        test = [e for e in episodes if e.uid in test_names]
         table = make_train_set(train, n_copies, SEED, test_episodes=test)
         origins = {original_name(n) for n in table["episode"]}
         print(f"  fold {k}: train {len(train)} -> table {len(table)} rows, "

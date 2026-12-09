@@ -1,9 +1,5 @@
-split,features,n_copies,n_features,f1,bal_acc,wrong,n_test,pred_success,true_success
-"train 1-24, test 25-48",all,0,36,0.7568,0.4722,9,24,19,18
-"train 1-24, test 25-48",all,5,36,0.7368,0.3889,10,24,20,18
-"train 1-24, test 25-48",no order-linked,0,28,0.7895,0.5,8,24,20,18
-"train 1-24, test 25-48",no order-linked,5,28,0.7895,0.5,8,24,20,18
-"train 25-48, test 1-24",all,0,36,0.381,0.4556,13,24,12,9
-"train 25-48, test 1-24",all,5,36,0.381,0.4556,13,24,12,9
-"train 25-48, test 1-24",no order-linked,0,28,0.4667,0.4222,16,24,21,9
-"train 25-48, test 1-24",no order-linked,5,28,0.4138,0.3667,17,24,20,9
+split,n_copies,n_features,f1,bal_acc,wrong,n_test,pred_success,true_success
+"train 1-24, test 25-48",0,17,0.7059,0.5,10,24,16,18
+"train 1-24, test 25-48",5,17,0.7059,0.5,10,24,16,18
+"train 25-48, test 1-24",0,17,0.5806,0.5667,13,24,22,9
+"train 25-48, test 1-24",5,17,0.6,0.6,12,24,21,9

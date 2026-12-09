@@ -20,23 +20,16 @@ from src.config import OUTPUT_DIR, SEED
 from src.features import build_feature_table
 from src.load import load_all
 
-# P1's list of features that follow recording order (notes/P1_findings_for_team.md)
-ORDER_LINKED = ["l_wr_r_range", "l_sh_y_range", "duration_s", "after_release_s",
-                "t_release_s", "arm_path_length", "t_grasp_s", "l_wr_y_range"]
-
-
 def episode_number(ep):
     """episode_000025 -> 25. Only used to SPLIT the data, never as a feature."""
     return int(ep.name.split("_")[1])
 
 
-def run_split(train, test, n_copies, drop_order):
+def run_split(train, test, n_copies):
     """Train on `train` (plus augmented copies), test on the untouched `test` episodes."""
     train_table = make_train_set(train, n_copies, SEED, test_episodes=test)
     test_table = build_feature_table(test)
-    features = [c for c in train_table.columns if c not in ("episode", "label")]
-    if drop_order:
-        features = [c for c in features if c not in ORDER_LINKED]
+    features = [c for c in train_table.columns if c not in ("episode", "label", "is_sim")]
 
     # Same simple model as stage 4, so the numbers can be compared.
     model = Pipeline([
@@ -66,12 +59,9 @@ def main():
 
     rows = []
     for split_name, train, test in splits:
-        for drop_order in (False, True):
-            for n_copies in (0, 5):
-                result = run_split(train, test, n_copies, drop_order)
-                rows.append({"split": split_name,
-                             "features": "no order-linked" if drop_order else "all",
-                             "n_copies": n_copies, **result})
+        for n_copies in (0, 5):
+            result = run_split(train, test, n_copies)
+            rows.append({"split": split_name, "n_copies": n_copies, **result})
     results = pd.DataFrame(rows)
     print("F1 is for the success class (label 1). Guessing at random gives bal_acc 0.5.")
     print(results.round(3).to_string(index=False))

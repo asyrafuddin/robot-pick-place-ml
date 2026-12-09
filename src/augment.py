@@ -16,13 +16,12 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 
-from .config import FPS
 from .features import build_feature_table, find_phases
 from .load import Episode
 
-# After the release we keep at least this many frames (1 s), because speed_post_release
-# is measured in that second. Cropping must never cut into it.
-MIN_AFTER_RELEASE = FPS
+# After the release we keep at least this many SECONDS, because speed_post_release
+# is measured in that time. Cropping must never cut into it.
+MIN_AFTER_RELEASE_S = 1.0
 
 
 def _finger_columns(columns) -> list:
@@ -56,7 +55,7 @@ def stretch(ep: Episode, rng: np.random.Generator, low: float = 0.9, high: float
     for source in ("state", "action"):
         df = getattr(ep, source)
         new[source] = pd.DataFrame({c: np.interp(new_pos, old_pos, df[c].to_numpy()) for c in df.columns})
-    new["time"] = pd.Series(np.arange(n_new) / FPS)                  # still 30 frames per second
+    new["time"] = pd.Series(np.arange(n_new) / ep.fps)               # same frame rate as the original
     return replace(ep, **new)
 
 
@@ -68,13 +67,14 @@ def crop(ep: Episode, rng: np.random.Generator, max_frac: float = 0.05) -> Episo
     start_cut = int(rng.integers(0, max_cut + 1))
     end_cut = int(rng.integers(0, max_cut + 1))
     start_cut = min(start_cut, grasp)                                # never cut into the grasp
-    end_cut = min(end_cut, max(n - release - MIN_AFTER_RELEASE, 0))  # keep 1 s after the release
+    min_after = int(round(MIN_AFTER_RELEASE_S * ep.fps))             # 30 frames real, about 9 sim
+    end_cut = min(end_cut, max(n - release - min_after, 0))          # keep 1 s after the release
     keep = slice(start_cut, n - end_cut)
     new = {
         "state": ep.state.iloc[keep].reset_index(drop=True),
         "action": ep.action.iloc[keep].reset_index(drop=True),
     }
-    new["time"] = pd.Series(np.arange(len(new["state"])) / FPS)      # time starts at 0 again
+    new["time"] = pd.Series(np.arange(len(new["state"])) / ep.fps)   # time starts at 0 again
     return replace(ep, **new)
 
 
@@ -138,19 +138,19 @@ def make_train_set(train_episodes: list, n_copies: int, seed: int = 42, test_epi
     Test episodes are NEVER augmented. Pass them as test_episodes so this function can check
     that no training episode (or the original of a copy) is also in the test fold.
     """
-    names = [ep.name for ep in train_episodes]
+    names = [ep.uid for ep in train_episodes]        # uid = real_/sim_ + name (names overlap)
     # Check 1: the input must be original episodes, not copies made earlier.
     already_copies = [n for n in names if "_aug" in n]
     if already_copies:
         raise ValueError(f"train_episodes already has augmented copies: {already_copies[:3]}")
     # Check 2: no training episode is in the test fold.
     if test_episodes is not None:
-        overlap = set(names) & {ep.name for ep in test_episodes}
+        overlap = set(names) & {ep.uid for ep in test_episodes}
         if overlap:
             raise ValueError(f"leakage: these episodes are in both train and test: {sorted(overlap)[:3]}")
 
     copies = augment(train_episodes, n_copies, seed) if n_copies > 0 else []
     # Check 3: every copy must come from a training episode (true by construction, but we verify).
-    if not all(original_name(c.name) in set(names) for c in copies):
+    if not all(original_name(c.uid) in set(names) for c in copies):
         raise ValueError("an augmented copy does not come from a training episode")
     return build_feature_table(train_episodes + copies)             # originals first, then copies

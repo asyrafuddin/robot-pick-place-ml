@@ -17,7 +17,7 @@ from sklearn.preprocessing import StandardScaler
 from src.augment import make_train_set
 from src.config import OUTPUT_DIR, SEED
 from src.features import build_feature_table
-from src.load import load_all
+from src.load import load_both
 
 COPIES = [0, 5, 10, 20]                # 0 = no augmentation (our baseline)
 
@@ -28,12 +28,12 @@ def run_experiment(episodes, folds, n_copies):
     fold_f1, fold_bal = [], []
     for k in sorted(folds.unique()):
         test_names = set(folds[folds == k].index)
-        train = [e for e in episodes if e.name not in test_names]
-        test = [e for e in episodes if e.name in test_names]
+        train = [e for e in episodes if e.uid not in test_names]
+        test = [e for e in episodes if e.uid in test_names]
 
         train_table = make_train_set(train, n_copies, SEED, test_episodes=test)
         test_table = build_feature_table(test)          # test = originals only, never augmented
-        features = [c for c in train_table.columns if c not in ("episode", "label")]
+        features = [c for c in train_table.columns if c not in ("episode", "label", "is_sim")]
 
         # The scaler is inside the pipeline, so it learns from training rows only.
         model = Pipeline([
@@ -54,12 +54,12 @@ def run_experiment(episodes, folds, n_copies):
         "f1_std": pd.Series(fold_f1).std(),               # how much the folds disagree
         "bal_acc_mean": sum(fold_bal) / len(fold_bal),
         "bal_acc_std": pd.Series(fold_bal).std(),
-        "wrong_of_48": sum(t != p for t, p in zip(true, pred)),
+        "wrong_of_91": sum(t != p for t, p in zip(true, pred)),
     }
 
 
 def main():
-    episodes = load_all()
+    episodes = load_both()                              # 48 real + 43 sim
     folds = pd.read_csv(OUTPUT_DIR / "folds.csv").set_index("episode")["fold"]
     results = pd.DataFrame([run_experiment(episodes, folds, n) for n in COPIES])
     print("F1 is for the success class (label 1).")
