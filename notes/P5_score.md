@@ -68,16 +68,28 @@ So the **structure** of the score is shared (50/50 split, percentile scaling, 0 
 
 `python scripts/06_score_check.py`. The score's scaling is learned on training folds only, and `p_success` is P3's cross-validated value.
 
-> **Status:** P3's model is being retrained on the new features. Until then the check uses the **motion part only** (p_success = 0.5). The numbers below will be updated.
+Final results, with P3's model retrained on all 91 episodes (PR #25):
 
 | | Real (48) | Sim (43) |
 |---|---|---|
-| Mean score: success | 49.0 | 58.2 |
-| Mean score: fail | 42.8 | 50.1 |
-| AUC of the motion part | **0.704** | **0.747** |
-| Bottom 3 | 6, 5, 3: all fail | 53, 14, 40: all fail |
-| Top 3 | 42, 23 success; 15 fail | 4, 7 success; 22 fail |
+| Mean score: success | **54.3** | **57.1** |
+| Mean score: fail | **42.7** | **44.3** |
+| Gap (success − fail) | 11.6 points | 12.8 points |
+| AUC: final score | **0.700** | **0.747** |
+| AUC: `p_success` only (model) | 0.694 | 0.702 |
+| AUC: motion part only | 0.704 | 0.747 |
+| Top 3 | 42, 38, 26: all success | 4, 6 success; 22 fail |
+| Bottom 3 | 4, 5, 6: all fail | 35, 40, 53: all fail |
 
-The motion features and their directions were chosen by looking at all labelled episodes, so these AUCs are somewhat optimistic; the 50/50 mix with the cross-validated `p_success` is meant to balance that on new data.
+(AUC = the chance that a random success scores higher than a random fail; 0.5 = guessing.)
+
+**What this shows**
+
+- **The score separates success from fail in both environments**: successes score about 12 points higher on average, and the bottom 3 are all fails in both.
+- **Both parts carry signal on their own** (AUC about 0.70 each), so neither part is dead weight.
+- **Mixing them does not raise the ranking above the motion part alone** (real 0.700 vs 0.704, sim 0.747 vs 0.747). We still keep the 50/50 mix: the motion part uses only 3 features chosen on all labelled episodes, so its AUC is somewhat optimistic, while `p_success` is cross-validated and uses all 17 features. Mixing them makes the score less dependent on 3 hand-picked features on new data.
+- **Before P3's retrain** (motion part only, `p_success` = 0.5) the gap was only 6 to 8 points (real 49.0 vs 42.8, sim 58.2 vs 50.1). The model's part makes the scores spread out more.
+
+**Episodes to watch:** sim 22 (a fail in the top 3) and sim 53 (the lowest sim score, labelled fail) are both on P1's list of 7 sim labels to re-check (`notes/P1_findings_real_vs_sim.md`). If their labels change, rerun `python scripts/06_score_check.py`.
 
 Figure: `outputs/figures/score_by_label.png`. Full table: `outputs/score_check.csv`.
