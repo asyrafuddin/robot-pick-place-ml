@@ -1,17 +1,30 @@
-episode,true,pred,p_success,Release height,Landing spot,After release,Fail reason,Note
-episode_000020,success,fail,0.12,touching,left_wall,wobbles_stands,,
-episode_000016,success,fail,0.26,low,left_wall,stands,,
-episode_000032,success,fail,0.35,low,left_wall,wobbles_stands,,
-episode_000042,success,fail,0.37,low,left_wall,wobbles_stands,,it hit both the back wall (rim) and the left wall and the rim help it the wobble stables and stand.
-episode_000023,success,fail,0.38,high,left_wall,wobbles_stands,,
-episode_000040,success,fail,0.42,low,left_wall,wobbles_stands,,
-episode_000009,success,fail,0.44,low,left_wall,stands,,
-episode_000002,success,fail,0.45,low,middle,wobbles_stands,,
-episode_000001,fail,success,0.51,low,left_wall,tips_at_once,other,"failed because it is too tilted, not a straight release."
-episode_000013,fail,success,0.55,low,left_wall,wobbles_tips,other,"landed flatly, but not stable wobbles and tips"
-episode_000044,fail,success,0.56,low,rim,wobbles_tips,other,looks like it slipping (maybe) but mostly it landed too tilted
-episode_000018,fail,success,0.58,high,left_wall,tips_at_once,too_high,it's bouncing after it done landing
-episode_000021,fail,success,0.64,touching,left_wall,wobbles_tips,unsure,"it release is too low, and it move the yellow box and touch back and left wall when released"
-episode_000035,fail,success,0.67,low,rim,wobbles_tips,rim,"it hit the back wall, make the wobble move more to the left instead of a circular (maybe reason why it tip)"
-episode_000028,fail,success,0.69,low,left_wall,wobbles_tips,wobble,"upward movement is too low and verticle movement is fast, it makes the bottle hit the left wall and move the box, after that the upward movement increase and continue as usual"
-episode_000025,fail,success,0.71,touching,rim,wobbles_tips,wobble,"unbalanced when landed, make its wobbles and tip"
+episode,dataset,true,pred,p_success,confidence,sim_object,borderline_label,what_happened,Note
+real_episode_000020,real,success,fail,0.379,high,,False,wobbles_stands left_wall,
+real_episode_000033,real,success,fail,0.39,high,,False,wobbles_stands left_wall,
+real_episode_000037,real,success,fail,0.417,low,,False,wobbles_stands left_wall,
+real_episode_000039,real,success,fail,0.419,low,,False,wobbles_stands left_wall,
+real_episode_000022,real,success,fail,0.423,low,,False,stands left_wall,"it touch the left wall first, and then move the box a little (since it is held quite low until it is dropped)"
+real_episode_000017,real,success,fail,0.479,low,,False,wobbles_stands left_wall,
+real_episode_000023,real,success,fail,0.499,low,,False,wobbles_stands left_wall,
+real_episode_000011,real,fail,success,0.505,low,,False,tips_at_once left_wall,too tilted when landing
+real_episode_000013,real,fail,success,0.563,low,,False,wobbles_tips left_wall,"landed flatly, but not stable wobbles and tips"
+real_episode_000025,real,fail,success,0.587,low,,False,wobbles_tips rim,"unbalanced when landed, make its wobbles and tip"
+real_episode_000048,real,fail,success,0.601,high,,False,wobbles_tips left_wall,
+real_episode_000015,real,fail,success,0.609,high,,False,wobbles_tips left_wall,unstable after landing.
+real_episode_000010,real,fail,success,0.618,high,,False,wobbles_tips left_wall,
+real_episode_000045,real,fail,success,0.62,high,,False,tips_at_once rim,
+real_episode_000012,real,fail,success,0.625,high,,False,tips_at_once left_wall,too tilted when landing
+real_episode_000035,real,fail,success,0.681,high,,False,wobbles_tips rim,"it hit the back wall, make the wobble move more to the left instead of a circular (maybe reason why it tip)"
+real_episode_000028,real,fail,success,0.71,high,,False,wobbles_tips left_wall,"upward movement is too low and verticle movement is fast, it makes the bottle hit the left wall and move the box, after that the upward movement increase and continue as usual"
+real_episode_000044,real,fail,success,0.767,high,,False,wobbles_tips rim,looks like it slipping (maybe) but mostly it landed too tilted
+sim_episode_000030,sim,success,fail,0.233,high,green object,False,"tilt slight, while_falling",the released position is tilted. (it is tilted since the grasp not strong) (greenbox)
+sim_episode_000048,sim,success,fail,0.274,high,green object,True,"tilt clear, while_falling",the released position is tilted. (it is tilted since the grasp not strong) (greenbox)
+sim_episode_000049,sim,success,fail,0.283,high,green object,False,"tilt slight, while_falling",the released position is tilted. (it is tilted since the grasp not strong) (greenbox)
+sim_episode_000024,sim,success,fail,0.323,high,red cube,False,"tilt none, none",
+sim_episode_000033,sim,success,fail,0.387,high,green object,False,"tilt none, none",(green box)
+sim_episode_000052,sim,success,fail,0.392,high,green object,False,"tilt slight, while_falling","It touch the box first, the released position is tilted. (it is tilted since the grasp not strong) (greenbox)"
+sim_episode_000009,sim,success,fail,0.461,low,red cube,False,"tilt none, none",
+sim_episode_000027,sim,success,fail,0.475,low,green object,False,"tilt none, none",(green box)
+sim_episode_000018,sim,fail,success,0.505,low,red cube,False,"tilt clear, while_falling",
+sim_episode_000051,sim,fail,success,0.617,high,green object,False,"tilt clear, while_falling","left hand push the box to the right, the released position is tilted. It landed first on the box wall then land in the box(it is tilted since the grasp not strong) (greenbox)"
+sim_episode_000022,sim,fail,success,0.631,high,red cube,True,"tilt slight, while_falling",when landing it is on_edge
