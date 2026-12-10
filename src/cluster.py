@@ -31,10 +31,10 @@ OFFSET = {"real": 0, "sim": K["real"]}     # cluster ids: real 0-3, sim 4-5 (uni
 # ponytail: if you change K, features or sklearn version, re-check the names against the
 # printout of scripts/05_cluster.py before saving.
 NAMES = {
-    0: "Long hold, slow pull-away: bottle often tips",                 # 35% success
-    1: "Slows down and lifts wrist before release: wobbles but stands",  # 76% success
-    2: "Short hold, arm dips into release: mixed results",              # 55% success
-    3: "Wrist twists at release: bumps the tray",                       # 3 episodes, 67%
+    0: "Slows down and lifts wrist before release: wobbles but stands",  # 78% success
+    1: "Short hold, arm dips into release: mixed results",              # 54% success
+    2: "Wrist twists at release: bumps the tray",                       # 3 episodes, 67%
+    3: "Long hold, slow pull-away: bottle often tips",                  # 29% success
     4: "Sim: wide arm swing, fast pull-away: cube tilts while falling, mostly fails",  # 18% success
     5: "Sim: compact arm motion, gentle pull-away: about half succeed",  # 54% success
 }
