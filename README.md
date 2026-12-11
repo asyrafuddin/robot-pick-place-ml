@@ -19,16 +19,18 @@ All four come together in one program, `predict.py`, which runs on a folder of n
 | P2 Augmentation and robustness | 무하마드 하이칼 | `src/augment.py`, `src/phases_hmm.py`, `scripts/03_augment_check.py`, `scripts/04_augment_experiment.py`, `scripts/07_order_check.py` |
 | P3 Classification | 누르소피아빈티바하누딘 | `src/classify.py`, `scripts/04_classify.py` |
 | P4 Clustering | 하킴 와피크 | `src/cluster.py`, `scripts/05_cluster.py`, `scripts/08_cluster_stability.py` |
-| P5 Score and pipeline (leader) | 아시라푸딘 파딜 | `predict.py`, `src/score.py`, `scripts/06_score_check.py`, `README.md`, `requirements.txt` |
+| P5 Score and pipeline (leader) | 아시라푸딘 파딜 | `predict.py`, `src/score.py`, `src/detect_env.py`, `scripts/06_score_check.py`, `README.md`, `requirements.txt` |
 
 ## Quick start: run the demo program
 
 ```bash
 python predict.py <folder_with_csv_files>
+python predict.py <file.zip>          # a zip of CSV files works too
 ```
 
-- Reads every `.csv` in the folder **and its subfolders**, in the real or the simulation column format.
-- Detects for each file whether it is real or simulation from its frame rate (real 30 fps, simulation about 9.3 fps).
+- Reads every `.csv` in the folder or zip **and their subfolders**, in the real or the simulation column format. Mac junk files (`__MACOSX`, `._*`) are skipped.
+- Real files recorded at 30 rows/s are resampled to 9.37 rows/s, the simulation rate (`src/load.py`).
+- Decides for each file whether it is real or simulation **from how the robot moves** (`src/detect_env.py`), not from the frame rate, because demo-day real files are already resampled to 9.37 rows/s.
 - A file that cannot be read is skipped with a warning; the other files still run.
 - Stops with a clear message if a saved model file is missing, naming the command that creates it.
 - Writes `outputs/predictions.csv` (change it with `--out other.csv`):
@@ -102,7 +104,7 @@ Two datasets, collected in different environments. **Demo-day test data is a mix
 | Episodes | 48 (27 success, 21 fail) | 43 (17 success, 26 fail) |
 | Object | Bottle, must stay upright | Red cube (episodes 3–24) or green object (25–55), must not tilt or rotate |
 | Active hand | Left | Right |
-| Rows per second | 30 | about 9.3 |
+| Rows per second | 30 (resampled to 9.37 when loaded) | about 9.37 |
 | Measured-joint columns | `state.<joint>` | `observation.state.<joint>` |
 | Finger columns | `l_hand_index`, `l_hand_thumb_y`, ... | `left_index`, `left_thumb`, `left_thumb_aux`, ... |
 | Episode names | `episode_000001` to `000048` | `episode_000003` to `000055` (overlap with the real names) |
@@ -133,6 +135,7 @@ Run from the repo folder. The steps in **bold** create the files `predict.py` ne
 | 6b. Cluster stability | P4 | `python scripts/08_cluster_stability.py` | `outputs/cluster_stability.csv` |
 | **7. Score** | P5 | `python src/score.py` | `outputs/score_params.json` |
 | 7b. Score check | P5 | `python scripts/06_score_check.py` | `outputs/score_check.csv`, `figures/score_by_label.png` |
+| **8. Real/sim detector** | P5 | `python src/detect_env.py` | `outputs/env_model.joblib` |
 
 The script numbers follow the order they were written in, not the order above. Use the table.
 
@@ -149,6 +152,7 @@ src/
   classify.py              success/fail model and cross-validation
   cluster.py               clustering per environment and cluster names
   score.py                 0–100 quality score per environment
+  detect_env.py            real or simulation, from the movement (not the frame rate)
 scripts/                   training pipeline steps (see the table above)
 notes/                     findings shared with the team
 outputs/                   features, folds, saved models, predictions, figures
@@ -158,12 +162,12 @@ outputs/                   features, folds, saved models, predictions, figures
 
 | Part | Status |
 |---|---|
-| Features (P1) | ✅ Real and simulation formats, 91 episodes · ✅ Video notes for both · ⬜ Re-check 7 simulation labels |
+| Features (P1) | ✅ Real and simulation formats, 91 episodes · ✅ Video notes for both · ✅ Labels checked, kept · ✅ Real resampled to 9.37 rows/s |
 | Augmentation (P2) | ✅ 4 methods, experiment, recording-order check, HMM phases |
-| Classification (P3) | ✅ First model (real data) · ⬜ Retrain on 91 episodes with the new features |
-| Clustering (P4) | ✅ Real k = 4, simulation k = 2, named with video evidence, stability checked |
-| Score (P5) | ✅ Per-environment formula (`notes/P5_score.md`) · ⬜ Final numbers after P3's retrain |
-| `predict.py` (P5) | ✅ All parts connected, tested on a mixed real + simulation folder |
+| Classification (P3) | ✅ Retrained on 91 resampled episodes (balanced accuracy 0.671) |
+| Clustering (P4) | ✅ Real k = 4, simulation k = 2, named with video evidence, stability checked, refit on resampled data |
+| Score (P5) | ✅ Per-environment formula, refit on resampled data (`notes/P5_score.md`) |
+| `predict.py` (P5) | ✅ All parts connected · ✅ Movement-based real/sim detector · ✅ Zip input · ✅ Demo rehearsal: 91 of 91 environments right |
 
 ## How we work
 
@@ -177,10 +181,9 @@ outputs/                   features, folds, saved models, predictions, figures
 
 | Date | What |
 |---|---|
-| Sat Dec 5 | P3 and P4 hand over their model files |
-| Wed Dec 9 | All parts plugged into `predict.py` |
-| Thu Dec 10 | Dry run on a fresh install |
-| **Sun Dec 13, 23:59** | **Code freeze**: final code uploaded to the PBL platform |
-| Mon Dec 14, 14:30 | Live demo |
+| Sat Dec 12 | Final test: resampled real + simulation files, zipped, through `predict.py` |
+| Sun Dec 13 | Code freeze |
+| **Mon Dec 14, 11:59 AM** | **Upload**: code zip (with model files, no data), GitHub link, slides, mentoring report |
+| Dec 14 or 15 | Live demo: 5 min explanation, live run, Q&A |
 | Wed Dec 16, 23:59 | Repository and final report |
 | Thu Dec 17 | Individual reflective journals |

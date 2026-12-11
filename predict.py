@@ -2,27 +2,32 @@
 
 Usage (run from the repo folder):
     python predict.py <folder>                 # writes outputs/predictions.csv
+    python predict.py <file.zip>               # a zip of CSVs works too
     python predict.py <folder> --out my.csv    # writes somewhere else
 
-It reads every CSV in <folder> (and its subfolders) and writes one row per CSV:
+It reads every CSV in <folder> or the zip (and their subfolders) and writes one row per CSV:
     episode, pred_label, p_success, cluster, cluster_name, score
 A file that cannot be read still gets a row, with cluster_name "unreadable file" and
 pred_label, p_success and score left empty. If two files in different subfolders have
 the same name, their episode name includes the subfolder (e.g. "fail/episode_000001").
 
 How each column is made:
-    1. load    : P1's load_episode reads real AND sim column formats and detects the
-                 environment (real or sim) from the frame rate
+    1. load    : P1's load_episode reads real AND sim column formats
     2. features: P1's extract_features turns each recording into numbers
+    2b. environment: P5's detector says real or sim from how the robot moves
+                 (not the frame rate: on demo day real files are resampled to ~9.37
+                 rows/s like sim, so the frame rate cannot tell them apart)
     3. model   : P3's classifier -> pred_label, p_success
     4. cluster : P4's clusterer   -> cluster, cluster_name
     5. score   : P5's score       -> score (0-100)
 
-It needs three saved files from training (see README): outputs/model.joblib (P3),
-outputs/cluster_model.joblib (P4) and outputs/score_params.json (P5).
+It needs four saved files from training (see README): outputs/model.joblib (P3),
+outputs/cluster_model.joblib (P4), outputs/score_params.json and outputs/env_model.joblib (P5).
 """
 import argparse
 import sys
+import tempfile
+import zipfile
 from dataclasses import replace
 from pathlib import Path
 
@@ -32,6 +37,7 @@ import pandas as pd
 from src.classify import MODEL_PATH, load_classifier, predict as classify
 from src.cluster import MODEL_PATH as CLUSTER_PATH, assign, load_clusterer
 from src.config import OUTPUT_DIR
+from src.detect_env import ENV_MODEL_PATH, detect, duration, load_detector
 from src.features import extract_features
 from src.load import load_episode
 from src.score import PARAMS_PATH, compute_score, load_params
@@ -44,6 +50,7 @@ REQUIRED = [
     (MODEL_PATH, "python scripts/04_classify.py   (P3)"),
     (CLUSTER_PATH, "python scripts/05_cluster.py    (P4)"),
     (PARAMS_PATH, "python src/score.py             (P5)"),
+    (ENV_MODEL_PATH, "python src/detect_env.py        (P5)"),
 ]
 
 
@@ -67,6 +74,18 @@ def episode_names(paths: list, folder: Path) -> dict:
             for p in paths}
 
 
+def is_junk(rel: Path) -> bool:
+    """Hidden files a Mac adds when it makes a zip (__MACOSX/..., ._episode.csv)."""
+    return any(part == "__MACOSX" or part.startswith(".") for part in rel.parts)
+
+
+def unzip(path: Path, into: Path) -> Path:
+    """Extract a zip of CSVs into a temporary folder and return that folder."""
+    with zipfile.ZipFile(path) as z:
+        z.extractall(into)
+    return into
+
+
 def load_folder(folder: Path) -> tuple[list, list]:
     """Load every CSV in the folder one by one.
 
@@ -76,12 +95,13 @@ def load_folder(folder: Path) -> tuple[list, list]:
     On demo day one bad file must not stop the whole run, so we skip it with a warning,
     and it still gets a row in predictions.csv marked "unreadable file".
     """
-    paths = sorted(folder.rglob("*.csv"))          # rglob = also look in subfolders
+    paths = sorted(p for p in folder.rglob("*.csv")  # rglob = also look in subfolders
+                   if not is_junk(p.relative_to(folder)))
     names = episode_names(paths, folder)
     episodes, unreadable = [], []
     for path in paths:
         try:
-            # label unknown on demo day; source (real/sim) is detected from the frame rate
+            # label unknown on demo day; real/sim is decided later by the detector
             ep = load_episode(path, label=None)
             episodes.append(replace(ep, name=names[path]))
         except Exception as err:                   # any problem with this one file
@@ -110,7 +130,7 @@ def make_feature_table(episodes: list) -> pd.DataFrame:
     """
     rows = []
     for ep in episodes:
-        row = {"episode": ep.name, "is_sim": int(ep.source == "sim")}
+        row = {"episode": ep.name}
         try:
             row.update(extract_features(ep))
         except Exception as err:
@@ -130,6 +150,18 @@ def run_classifier(features: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame({"pred_label": 1, "p_success": 0.5}, index=range(len(features)))
 
 
+def run_detector(features: pd.DataFrame, episodes: list) -> list:
+    """P5's detector -> "real" or "sim" per episode, from how the robot moves.
+
+    If it fails, fall back to the loader's frame-rate guess (ep.source) with a warning.
+    """
+    try:
+        return detect(load_detector(), features, [duration(ep) for ep in episodes])
+    except Exception as err:
+        print(f"WARNING: real/sim detector failed ({err}); using the frame rate instead")
+        return [ep.source for ep in episodes]
+
+
 def run_clusterer(features: pd.DataFrame, sources: list) -> pd.DataFrame:
     """P4's clusters -> cluster, cluster_name. If it fails, warn and mark as unknown."""
     try:
@@ -143,15 +175,19 @@ def run_clusterer(features: pd.DataFrame, sources: list) -> pd.DataFrame:
 def main():
     # 1. Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Predict success/fail, cluster and score for robot episodes.")
-    parser.add_argument("folder", help="folder with the episode CSV files")
+    parser.add_argument("folder", help="folder (or .zip file) with the episode CSV files")
     parser.add_argument("--out", default=str(OUTPUT_DIR / "predictions.csv"),
                         help="where to save the predictions (default: outputs/predictions.csv)")
     args = parser.parse_args()
 
     folder = Path(args.folder)
-    if not folder.is_dir():
-        sys.exit(f"ERROR: folder not found: {folder}")
     check_model_files()
+    if folder.is_file() and zipfile.is_zipfile(folder):
+        tmp = tempfile.TemporaryDirectory()          # deleted automatically at the end
+        print(f"unzipping {folder}")
+        folder = unzip(folder, Path(tmp.name))
+    elif not folder.is_dir():
+        sys.exit(f"ERROR: folder or zip file not found: {folder}")
 
     # 2. Load the episodes.
     episodes, unreadable = load_folder(folder)
@@ -163,14 +199,17 @@ def main():
         unreadable_rows(unreadable)[COLUMNS].to_csv(out, index=False)
         sys.exit(f"ERROR: none of the {len(unreadable)} CSV files could be read; "
                  f"saved {out} with them marked as unreadable")
-    sources = [ep.source for ep in episodes]       # "real" or "sim", from the frame rate
-    print(f"loaded {len(episodes)} episodes from {folder} "
-          f"({sources.count('real')} real, {sources.count('sim')} sim"
-          f"{f', {len(unreadable)} unreadable' if unreadable else ''})")
+    print(f"loaded {len(episodes)} episodes from {args.folder}"
+          f"{f' ({len(unreadable)} unreadable)' if unreadable else ''}")
 
     # 3. Turn each episode into numbers (features).
     features = make_feature_table(episodes)
-    print(f"features: {features.shape[0]} episodes x {features.shape[1] - 2} features")
+    print(f"features: {features.shape[0]} episodes x {features.shape[1] - 1} features")
+
+    # 3b. Real or sim? Decided from the movement (the frame rate is the same on demo day).
+    sources = run_detector(features, episodes)
+    features.insert(1, "is_sim", [int(s == "sim") for s in sources])
+    print(f"environment: {sources.count('real')} real, {sources.count('sim')} sim")
 
     # 4. P3's model: success or fail, and how sure.
     model_out = run_classifier(features)

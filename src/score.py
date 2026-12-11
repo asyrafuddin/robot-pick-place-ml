@@ -18,8 +18,9 @@ Why different motion features for real and sim?
     release goes with success in real but with failure in sim. One shared set would
     cancel itself out, so each environment gets the 3 features that work for it.
     The structure of the formula and the 50/50 split stay the same. This matches P4,
-    who also clusters each environment separately. Which environment a file comes from
-    is detected by its frame rate (ep.source in src/load.py).
+    who also clusters each environment separately. On demo day, which environment a
+    file comes from is decided by the movement-based detector (src/detect_env.py),
+    because real test files are resampled to the sim frame rate.
 
 Run once to save the scaling numbers (from the 91 training episodes):
     python src/score.py
@@ -59,7 +60,9 @@ FEATURES = {
         # its link to success is the largest after removing recording order (0.23).
         "sh_r_pre_change": (0.4, +1),
         # How long the hand takes to open after the release starts.
-        # Successes open more slowly (a gentler let-go). Link after removing order 0.20.
+        # Successes open more slowly (a gentler let-go). Link after removing order 0.17.
+        # Since real data is resampled to 9.37 rows/s it only takes 3 values (0, 0.107,
+        # 0.213 s), but it still gave the best real score of the options we tested.
         "open_time_s": (0.3, +1),
         # How fast the arm pulls away in the 1 s after release. Successes pull away
         # faster (clean release). Strongest raw separation (AUC 0.68), but partly
