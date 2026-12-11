@@ -13,7 +13,7 @@ q(x) = clip( (x − p5) / (p95 − p5), 0, 1 )    flipped to 1 − q when a LOW 
                                               missing value → 0.5 (neutral)
 ```
 
-`p5` and `p95` are the 5th and 95th percentiles of the feature over the training episodes **of the same environment**, saved in `outputs/score_params.json`, so new episodes are scaled exactly like the training data. The environment (real or sim) is detected from the frame rate (`ep.source`, `src/load.py`).
+`p5` and `p95` are the 5th and 95th percentiles of the feature over the training episodes **of the same environment**, saved in `outputs/score_params.json`, so new episodes are scaled exactly like the training data. The environment (real or sim) is decided by a movement-based detector (`src/detect_env.py`, see below), not the frame rate.
 
 ## Why different motion features for real and sim
 
@@ -64,31 +64,49 @@ So the **structure** of the score is shared (50/50 split, percentile scaling, 0 
 - **Percentiles, not min/max**, so one unusual episode does not squeeze the others into a small range.
 - **Robust on demo day.** Values outside the training range are clipped to 0 or 1; a missing value or column counts as neutral (0.5); an unknown environment gets a neutral motion part.
 
+## Real or sim on demo day: the detector
+
+The TA confirmed that real test files are **resampled to about 9.37 rows/s**, the sim rate. The old check ("fewer than 20 rows/s = sim") would call every test file sim, so real episodes would get sim clusters and the sim score.
+
+`src/detect_env.py` decides from **how the robot moves** instead: a logistic regression on the 17 features plus the episode length, trained on the 91 episodes with the real ones already resampled (P1, PR #27), exactly like the test files. `python src/detect_env.py` saves `outputs/env_model.joblib`.
+
+| Inputs | Cross-validated balanced accuracy |
+|---|---|
+| **17 features + episode length (used)** | **1.000** (0 of 91 wrong) |
+| 17 features only | 1.000 |
+| Episode length only (real 8.8–17.1 s, sim 16.9–37.7 s) | 0.990 (1 wrong) |
+
+The active hand (left in real, right in sim) is **not** used, because the lecturer said both setups use the same arm.
+
+**Demo-day rehearsal:** all 48 real files resampled to 9.37 rows/s, mixed with the 43 sim files and zipped together with Mac junk files (`__MACOSX`, `._*`), then run through `python predict.py test.zip`. Result: **91 of 91** detected correctly, the junk files skipped, one row per file. P2's break test still passes (13 of 13 cases, no crash).
+
 ## Check (Stage 4)
 
 `python scripts/06_score_check.py`. The score's scaling is learned on training folds only, and `p_success` is P3's cross-validated value.
 
-Final results, with P3's model retrained on all 91 episodes (PR #25):
+Final results, after P1 resampled the real data to 9.37 rows/s (PR #27) and P3 retrained (PR #29):
 
 | | Real (48) | Sim (43) |
 |---|---|---|
-| Mean score: success | **54.3** | **57.1** |
-| Mean score: fail | **42.7** | **44.3** |
-| Gap (success − fail) | 11.6 points | 12.8 points |
-| AUC: final score | **0.700** | **0.747** |
-| AUC: `p_success` only (model) | 0.694 | 0.702 |
-| AUC: motion part only | 0.704 | 0.747 |
-| Top 3 | 42, 38, 26: all success | 4, 6 success; 22 fail |
-| Bottom 3 | 4, 5, 6: all fail | 35, 40, 53: all fail |
+| Mean score: success | **54.9** | **57.2** |
+| Mean score: fail | **44.1** | **44.4** |
+| Gap (success − fail) | 10.8 points | 12.8 points |
+| AUC: final score | **0.680** | **0.734** |
+| AUC: `p_success` only (model) | 0.664 | 0.676 |
+| AUC: motion part only | 0.670 | 0.747 |
+| Top 3 | 26, 42 success; 15 fail | 4, 6 success; 22 fail |
+| Bottom 3 | 5, 6, 7: all fail | 35, 40, 53: all fail |
 
 (AUC = the chance that a random success scores higher than a random fail; 0.5 = guessing.)
 
 **What this shows**
 
 - **The score separates success from fail in both environments**: successes score about 12 points higher on average, and the bottom 3 are all fails in both.
-- **Both parts carry signal on their own** (AUC about 0.70 each), so neither part is dead weight.
-- **Mixing them does not raise the ranking above the motion part alone** (real 0.700 vs 0.704, sim 0.747 vs 0.747). We still keep the 50/50 mix: the motion part uses only 3 features chosen on all labelled episodes, so its AUC is somewhat optimistic, while `p_success` is cross-validated and uses all 17 features. Mixing them makes the score less dependent on 3 hand-picked features on new data.
+- **Both parts carry signal on their own** (AUC 0.66 to 0.75), so neither part is dead weight.
+- **Mixing helps in real (0.680, above both parts) but not in sim** (0.734 vs 0.747 for the motion part alone). We still keep the 50/50 mix: the motion part uses only 3 features chosen on all labelled episodes, so its AUC is somewhat optimistic, while `p_success` is cross-validated and uses all 17 features. Mixing them makes the score less dependent on 3 hand-picked features on new data.
 - **Before P3's retrain** (motion part only, `p_success` = 0.5) the gap was only 6 to 8 points (real 49.0 vs 42.8, sim 58.2 vs 50.1). The model's part makes the scores spread out more.
+
+- **Resampling changed little:** real final AUC 0.700 → 0.680, sim 0.747 → 0.734, both within normal fold-to-fold variation. `open_time_s` now only takes 3 values (0, 0.107, 0.213 s) because the real hand opens within one or two frames, but it was kept: swapping it for `wr_y_pre_change` (0.663) or `finger_uneven_open` (0.670) scored lower.
 
 **Episodes to watch:** sim 22 (a fail in the top 3) and sim 53 (the lowest sim score, labelled fail) are both on P1's list of 7 sim labels to re-check (`notes/P1_findings_real_vs_sim.md`). If their labels change, rerun `python scripts/06_score_check.py`.
 
