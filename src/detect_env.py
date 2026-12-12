@@ -72,7 +72,7 @@ def training_table() -> pd.DataFrame:
     """The 91 training episodes: features + duration + environment (real resampled)."""
     from src.features import extract_features
     from src.load import load_all, load_sim
-    rows = [{"episode": ep.name, "is_sim": int(ep.source == "sim"),
+    rows = [{"episode": ep.uid, "is_sim": int(ep.source == "sim"),
              "duration_s": duration(ep), **extract_features(ep)}
             for ep in load_all() + load_sim()]
     return pd.DataFrame(rows)
