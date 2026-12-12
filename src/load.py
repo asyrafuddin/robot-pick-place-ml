@@ -114,6 +114,9 @@ def _active_side(action: pd.DataFrame) -> str:
 
 def load_episode(path: Path, label: int | None = None, source: str | None = None) -> Episode:
     df = pd.read_csv(path)
+    if "timestamp" in df:          # rows in time order, each moment once (a file could be shuffled)
+        df = (df.dropna(subset=["timestamp"]).sort_values("timestamp", kind="stable")
+                .drop_duplicates("timestamp").reset_index(drop=True))
     action = _joint_table(df, [ACTION_PREFIX])
     state = _joint_table(df.drop(columns=[c for c in df.columns if c.startswith(ACTION_PREFIX)]),
                          STATE_PREFIXES)
@@ -121,6 +124,9 @@ def load_episode(path: Path, label: int | None = None, source: str | None = None
     if missing or "timestamp" not in df:
         raise ValueError(f"{path}: unknown column format (missing {missing or 'timestamp'})")
     state, action = state[JOINTS], action[JOINTS]         # same columns, same order, every file
+    # fill blank cells from the rows around them, so one empty row does not lose the episode
+    state = state.interpolate(limit_direction="both")
+    action = action.interpolate(limit_direction="both")
 
     time = df["timestamp"] - df["timestamp"].iloc[0]
     fps = 1.0 / float(np.median(np.diff(time))) if len(time) > 1 else 30.0

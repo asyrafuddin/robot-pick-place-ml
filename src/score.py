@@ -154,7 +154,7 @@ def compute_score(features: pd.DataFrame, p_success, sources, params: dict) -> p
 
     features  : one row per episode, with the feature columns from extract_features()
     p_success : P3's probability of success for the same rows (0-1)
-    sources   : "real" or "sim" for the same rows (ep.source)
+    sources   : "real" or "sim" for the same rows (from src/detect_env.py on demo day)
     params    : the scaling numbers from fit_params() / load_params()
     """
     p = pd.Series(np.asarray(p_success, dtype=float), index=features.index).fillna(0.5)
