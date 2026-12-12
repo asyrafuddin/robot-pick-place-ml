@@ -185,5 +185,5 @@ outputs/                   features, folds, saved models, predictions, figures
 | Sun Dec 13 | Code freeze |
 | **Mon Dec 14, 11:59 AM** | **Upload**: code zip (with model files, no data), GitHub link, slides, mentoring report |
 | Dec 14 or 15 | Live demo: 5 min explanation, live run, Q&A |
-| Wed Dec 16, 23:59 | Repository and final report |
-| Thu Dec 17 | Individual reflective journals |
+| Wed Dec 16, 23:59 (to confirm) | Repository and final report |
+| Thu Dec 17 (to confirm) | Individual reflective journals |
